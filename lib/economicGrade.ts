@@ -66,9 +66,10 @@ export function isConsumerEconomicScored(repo: Repo): boolean {
   return getConsumerEconomicScorePct(repo) != null
 }
 
-/** Holder-facing integrity sample — consumer apps + supply-lock; excludes infra/indirect/theoretical. */
+/** Evidence-standards ecosystem sample — both tracked repos. */
 export function isEcosystemIntegritySample(repo: Repo): boolean {
-  return !showsEconomicNa(repo)
+  void repo
+  return true
 }
 
 /** @deprecated Use getConsumerEconomicScorePct for ecosystem blends; getShippingLeverage is display-only for infra. */

@@ -26,15 +26,15 @@ function formatScoreBlock(label: string, score: Score | null): string {
 
 function formatEconomicBlock(repo: Repo): string {
   const shipping = getShippingLeverage(repo)
-  if (shipping) return formatScoreBlock('Shipping leverage', shipping)
-  return formatScoreBlock('Holder economics', getTokenMechanicForDisplay(repo))
+  if (shipping) return formatScoreBlock('Public leverage', shipping)
+  return formatScoreBlock('Brain quality', getTokenMechanicForDisplay(repo))
 }
 
 function formatRepoScores(repo: Repo): string {
   return [
     `Tag: ${repo.tag} · Status: ${repo.status}`,
     formatEconomicBlock(repo),
-    formatScoreBlock('Builder standards', repo.builderIntegrity),
+    formatScoreBlock('Evidence standards', repo.builderIntegrity),
     `Verdict: ${repo.verdict}`,
   ].join('\n')
 }
@@ -355,9 +355,7 @@ export async function generateRescoreChangeSummary(params: {
   const evidenceBlock = formatEvidenceBlock(evidence)
 
   const shippingLeverageTag =
-    newRepo.tag === 'theoretical' ||
-    newRepo.tag === 'indirect' ||
-    newRepo.tag === 'infrastructure'
+    newRepo.tag === 'product'
 
   const shippingLeverageRules = shippingLeverageTag
     ? `
@@ -396,7 +394,7 @@ BAD (do not write this — it dumps commit titles):
 GOOD (this is the voice):
 "clawd-containers put in a check that counts how many AI workers are actually running in each little machine — an early heads-up if something starts burning money — plus a smarter way to pick which account to use. The quality reading went up."
 
-Never paste kebab-case feature names, VM/POOL/login-dir jargon, or “Shipping leverage +N pts”. Translate the work into what a person would notice.
+Never paste kebab-case feature names, VM/POOL/login-dir jargon, or “Public leverage +N pts”. Translate the work into what a person would notice.
 
 ${normieVoiceGuidance('rescoreSummary')}
 
@@ -405,9 +403,9 @@ Shared rules (both fields):
 - Keep the repo slug (${newRepo.githubSlug || newRepo.name}); you may add a short plain gloss after it in summaryNormie.
 - Never write “<row name> was moved to low/mid/high because…” — that mechanism is already on the card. Say what the commits/evidence show instead.
 - Treat “row X moved low→mid” as mechanism already shown above — never use that alone as the reason a grade rose or fell. Say what evidence justified the new level.
-- Ban openings that only restate “+N pts”, “rose to F (40%)”, or “Builder standards rose” without an evidence clause in the same sentence.
+- Ban openings that only restate “+N pts”, “rose to F (40%)”, or “Evidence standards rose” without an evidence clause in the same sentence.
 - Do not open with README/docs “framing/clarity/purpose” unless the commits themselves are docs-only and that is what moved a row.
-- Do not open with “Builder standards rose N pts” or “Shipping leverage fell N pts”.
+- Do not open with “Evidence standards rose N pts” or “Public leverage fell N pts”.
 - NEW SCORES already include this rescore. Never say scores ignored newer commits, used an older snapshot, or should wait for a next cycle.
 - If REPO EVIDENCE is present, never invent missing README/root docs that are listed there.
 - If a score is flat, say the commits did not yet change the live scorecard reading (ambition in titles vs what is actually in the repo is fine).

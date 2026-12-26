@@ -4,7 +4,7 @@ import { collectClawdMentions } from '@/lib/clawdMentions'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 120
 
-/** Daily: collect new $CLAWD mentions from Farcaster, Bluesky, HN, GitHub, podcasts. */
+/** Daily: collect new $MATRIOSHKA mentions from Farcaster, Bluesky, HN, GitHub, podcasts. */
 export async function GET(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET
   if (!cronSecret) {

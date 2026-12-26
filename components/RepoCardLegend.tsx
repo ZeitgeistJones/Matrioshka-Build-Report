@@ -3,38 +3,36 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 
-const STORAGE_KEY = 'build-report-card-legend-open'
+const STORAGE_KEY = 'matrioshka-build-report-card-legend-open'
 
 const LEGEND_ITEMS = [
   {
     label: 'Tag',
-    text: 'Repo type — picks which holder-value grade applies: Holder economics (direct burn / supply lock) or Shipping leverage (infra / indirect / theoretical).',
+    text: 'Repo type — brain gets Brain quality; product gets Public leverage.',
   },
   {
-    label: 'Holder economics',
-    text: 'Repo Grade for direct CLAWD burn or lock impact. Rolls up into the Holder economics Ecosystem Grade at the top.',
+    label: 'Brain quality',
+    text: 'Repo Grade for the two-speed brain: architecture, evidence, and paper-first safety. Rolls up into the Brain quality Ecosystem Grade at the top.',
   },
   {
-    label: 'shipping leverage',
-    text: 'Repo Grade for how much infra/tooling multiplies shipping of consumer burn/lock apps. Rolls up into the Shipping leverage Ecosystem Grade at the top — a sibling to Holder economics, not a sub-score of it.',
+    label: 'Public leverage',
+    text: 'Repo Grade for a product built on the brain read API. Rolls up into the Public leverage Ecosystem Grade at the top.',
   },
   {
-    label: 'Builder standards',
-    text: 'Observable safety, testing, and transparency — scored on every repo, with rules that vary by repo type.',
+    label: 'Evidence standards',
+    text: 'Honesty of claims, safety, transparency, architecture alignment, and tests — scored on every repo.',
   },
   {
     label: 'Shipping / Stable / Done',
-    text: 'Activity context for this time window — not a letter grade. Done means quiet is expected.',
+    text: 'Activity context for this time window — not a letter grade.',
   },
   {
     label: 'Letter grades',
-    text: 'Each card shows Builder standards plus either Holder economics or Shipping leverage (by tag). Colors show A–F only. Builder activity is Ecosystem-only at the top; the two holder-value Ecosystem Grades roll up the matching repo samples.',
+    text: 'Each card shows Evidence standards plus either Brain quality or Public leverage (by tag). Builder activity is Ecosystem-only at the top.',
   },
 ] as const
 
 export default function RepoCardLegend() {
-  // Default OPEN so first-time visitors see the key without hunting for it.
-  // Once a user explicitly closes it, the dismissal persists across visits.
   const [open, setOpen] = useState(true)
 
   useEffect(() => {
@@ -78,41 +76,31 @@ export default function RepoCardLegend() {
           justifyContent: 'space-between',
           gap: '8px',
           padding: '8px 12px',
-          fontSize: '11px',
-          fontWeight: 500,
+          background: 'transparent',
+          border: 'none',
+          cursor: 'pointer',
           color: 'var(--text-secondary)',
-          textAlign: 'left',
+          fontSize: '12px',
         }}
       >
-        <span>Card key — what badges and grades mean</span>
-        <span aria-hidden style={{ color: 'var(--text-muted)', fontSize: '10px' }}>
-          {open ? '▲' : '▼'}
-        </span>
+        <span>How to read a repo card</span>
+        <span>{open ? 'Hide' : 'Show'}</span>
       </button>
-
       {open && (
-        <div
-          style={{
-            padding: '0 12px 10px',
-            borderTop: '1px solid var(--border)',
-            fontSize: '11px',
-            color: 'var(--text-secondary)',
-            lineHeight: 1.55,
-          }}
-        >
-          <ul style={{ margin: '8px 0 0', paddingLeft: '18px' }}>
+        <div style={{ padding: '0 12px 12px', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+          <ul style={{ margin: 0, paddingLeft: '18px' }}>
             {LEGEND_ITEMS.map(item => (
               <li key={item.label} style={{ marginBottom: '6px' }}>
-                <strong style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{item.label}</strong>
+                <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{item.label}</strong>
                 {' — '}
                 {item.text}
               </li>
             ))}
           </ul>
-          <p style={{ margin: '8px 0 0', fontSize: '10px', color: 'var(--text-muted)' }}>
-            Full rubrics and tag definitions on{' '}
-            <Link href="/how-we-score#hw-score-scale" style={{ color: 'var(--accent)' }}>
-              How we score ↗
+          <p style={{ margin: '8px 0 0' }}>
+            Full methodology:{' '}
+            <Link href="/how-we-score" style={{ color: 'var(--accent)' }}>
+              How we score
             </Link>
           </p>
         </div>

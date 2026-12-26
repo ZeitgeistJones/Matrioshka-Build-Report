@@ -2,8 +2,8 @@ import Link from 'next/link'
 import StartHereContent from '@/components/StartHereContent'
 
 export const metadata = {
-  title: 'Start Here — The Build Report',
-  description: 'Plain-English guide to reading The Build Report: scores, activity, filters, and token basics.',
+  title: 'Start Here — Matrioshka Brain Build Report',
+  description: 'Plain-English guide to reading this Build Report: scores, activity, filters, and $MATRIOSHKA basics.',
 }
 
 export default function StartHerePage() {

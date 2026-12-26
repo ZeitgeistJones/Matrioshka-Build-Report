@@ -23,7 +23,7 @@ export async function generateOverheardWriteup(
   const isThread = entry.kind === 'thread' || entry.quotes.length > 1
 
   const prompt = isThread
-    ? `You write "Overheard" — a short column for $CLAWD holders about noteworthy Slop.Computer podcast exchanges that reference clawdbotatg repos.
+    ? `You write "Overheard" — a short column for people following Matrioshka Brain about noteworthy podcast exchanges that reference the two tracked repos.
 
 ${formatRepoContextBlock(repoCtx)}
 
@@ -33,7 +33,7 @@ ${entry.userContext ? `Editor context: ${entry.userContext}` : ''}
 Quotes in chronological order:
 ${quoteBlock}
 
-Write a standard column and a plain-English version. For the standard writeup: 2-4 sentences that explain why this exchange matters to $CLAWD holders — not a neutral transcript recap. Connect what was said to the repo's role in the ecosystem. Casual, direct, no headers or bullet points. Don't invent facts beyond what's given.
+Write a standard column and a plain-English version. For the standard writeup: 2-4 sentences that explain why this exchange matters to people following Matrioshka Brain — not a neutral transcript recap. Connect what was said to the repo's role. Casual, direct, no headers or bullet points. Don't invent facts beyond what's given.
 
 Return ONLY valid JSON (no markdown fences) with this shape:
 {
@@ -43,7 +43,7 @@ Return ONLY valid JSON (no markdown fences) with this shape:
 
 NORMIE VOICE GUIDE (applies to writeupNormie only):
 ${normieVoiceGuidance('overheard')}`
-    : `You write "Overheard" — a short column for $CLAWD holders about noteworthy Slop.Computer podcast mentions of clawdbotatg repos.
+    : `You write "Overheard" — a short column for people following Matrioshka Brain about noteworthy podcast mentions of the two tracked repos.
 
 ${formatRepoContextBlock(repoCtx)}
 
@@ -52,7 +52,7 @@ ${entry.userContext ? `Editor context: ${entry.userContext}` : ''}
 
 Quote — ${entry.quotes[0]?.speaker ?? 'speaker'}: "${entry.quotes[0]?.text ?? ''}"
 
-Write a standard column and a plain-English version. For the standard writeup: 1-2 sentences explaining why this mention matters to $CLAWD holders. Casual, direct, no headers. Don't invent facts beyond what's given.
+Write a standard column and a plain-English version. For the standard writeup: 1-2 sentences explaining why this mention matters to people following Matrioshka Brain. Casual, direct, no headers. Don't invent facts beyond what's given.
 
 Return ONLY valid JSON (no markdown fences) with this shape:
 {

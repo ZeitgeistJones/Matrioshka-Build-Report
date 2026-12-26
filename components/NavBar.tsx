@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import ConnectWalletButton from './wallet/ConnectWalletButton'
 import ColorThemePicker from './ColorThemePicker'
 import NormieToggle from './NormieToggle'
 import { useIsMobile } from '@/hooks/useIsMobile'
@@ -37,7 +36,6 @@ function DesktopNavLinks() {
       <a href="/about" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
         About
       </a>
-      <ConnectWalletButton />
       <NormieToggle />
       <ColorThemePicker />
     </div>
@@ -79,7 +77,7 @@ function MobileNavMenu({ open, onClose }: { open: boolean; onClose: () => void }
           Archives
         </a>
         <a href="/mentions" className="mobile-nav-link" onClick={onClose}>
-          $CLAWD Mentions
+          $MATRIOSHKA Mentions
         </a>
         <a href="/sky" className="mobile-nav-link" onClick={onClose}>
           Night Sky
@@ -136,7 +134,7 @@ export default function NavBar() {
           letterSpacing: '0.02em',
         }}
       >
-        The Build Report
+        Matrioshka Build Report
       </a>
 
       {isMobile ? (
@@ -144,7 +142,6 @@ export default function NavBar() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <NormieToggle header />
             <ColorThemePicker header />
-            <ConnectWalletButton />
             <button
               type="button"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}

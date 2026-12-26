@@ -20,9 +20,6 @@ import { isCreatedInPeriod, isTimestampInPeriod, timeAgo } from '@/lib/github'
 import { gradeColor } from '@/lib/gradeLetters'
 import { isUnscoredRecent } from '@/lib/recentRepos'
 import { isAutoInferredNote } from '@/lib/repoFilters'
-import GateBlur from '@/components/wallet/GateBlur'
-import GateOverlay from '@/components/wallet/GateOverlay'
-import { useClawdAccess } from '@/components/wallet/ClawdAccessContext'
 import { useNormieMode } from '@/components/NormieModeProvider'
 import { RepoWindowToggle } from '@/components/GradePeriodContext'
 import { periodKeyLabel, repoCommitsForPeriodKey, type Period } from '@/lib/grades'
@@ -195,10 +192,10 @@ function repoMatchesFilter(
     return isTimestampInPeriod(repoRescoredAt(repo, rescoreSummaries), period)
   }
   if (filter === 'new-arrivals') return isCreatedInPeriod(repo.createdAt, period)
-  if (filter === 'holder-economics') return tag === 'direct' || tag === 'supply-lock'
+  if (filter === 'holder-economics') return tag === 'brain'
   if (filter === 'shipping-leverage') return hasShippingLeverageTag(tag)
   if (filter === 'clawd-cv-perks') {
-    return collectionSets['cv-related'].has(slug) || collectionSets['clawd-gated'].has(slug)
+    return false
   }
   if (filter === 'community-context') return Boolean(contextSummary[slug])
   return tag === filter
@@ -368,7 +365,7 @@ function RubricSectionTitle({ children, hint }: { children: ReactNode; hint?: st
       {hint && (
         <InfoTooltip
           content={hint}
-          ariaLabel="Builder standards weight explanation"
+          ariaLabel="Evidence standards weight explanation"
           icon="question"
           width={240}
           compact
@@ -422,7 +419,7 @@ function RescoreSummaryBlock({ meta }: { meta: RescoreSummaryRecord }) {
           {oldEconomic} → {newEconomic}
         </div>
         <div>
-          <span style={{ color: 'var(--text-muted)' }}>Builder standards: </span>
+          <span style={{ color: 'var(--text-muted)' }}>Evidence standards: </span>
           {formatRescoreOldGrade(meta.oldBuilderIntegrity)} → {meta.newBuilderIntegrity}
         </div>
         <div>
@@ -666,7 +663,7 @@ export default function RepoList({
   const [expandedSlugs, setExpandedSlugs] = useState<Set<string>>(new Set())
   const [repoItems, setRepoItems] = useState(repos)
   const [rescoreSummaries] = useState(initialRescoreSummaries)
-  const { unlocked } = useClawdAccess()
+  const unlocked = true
   const { normie } = useNormieMode()
   const isMobile = useIsMobile()
   const d = cardLayout(isMobile)
@@ -709,14 +706,10 @@ export default function RepoList({
     { key: 'needs-rescore', label: 'Awaiting overnight', tooltip: REPO_FILTER_TOOLTIPS['needs-rescore'] },
     { key: 'recently-rescored', label: 'Recently rescored', tooltip: REPO_FILTER_TOOLTIPS['recently-rescored'] },
     { key: 'new-arrivals', label: 'New arrivals', tooltip: REPO_FILTER_TOOLTIPS['new-arrivals'] },
-    { key: 'clawd-cv-perks', label: 'Clawd/CV perks', tooltip: REPO_FILTER_TOOLTIPS['clawd-cv-perks'] },
-    { key: 'holder-economics', label: 'Holder economics', tooltip: REPO_FILTER_TOOLTIPS['holder-economics'] },
-    { key: 'shipping-leverage', label: 'Shipping leverage', tooltip: REPO_FILTER_TOOLTIPS['shipping-leverage'] },
-    { key: 'direct', label: 'Direct burn', tooltip: TAG_TOOLTIPS.direct },
-    { key: 'supply-lock', label: 'Supply lock', tooltip: TAG_TOOLTIPS['supply-lock'] },
-    { key: 'indirect', label: 'Indirect', tooltip: TAG_TOOLTIPS.indirect },
-    { key: 'infrastructure', label: 'Infrastructure', tooltip: TAG_TOOLTIPS.infrastructure },
-    { key: 'theoretical', label: 'Theoretical', tooltip: TAG_TOOLTIPS.theoretical },
+    { key: 'holder-economics', label: 'Brain quality', tooltip: REPO_FILTER_TOOLTIPS['holder-economics'] },
+    { key: 'shipping-leverage', label: 'Public leverage', tooltip: REPO_FILTER_TOOLTIPS['shipping-leverage'] },
+    { key: 'brain', label: 'Brain', tooltip: TAG_TOOLTIPS.brain },
+    { key: 'product', label: 'Product', tooltip: TAG_TOOLTIPS.product },
   ]
 
   const contextRepoCount = Object.keys(contextSummary).length
@@ -1337,7 +1330,7 @@ export default function RepoList({
                           marginBottom: '4px',
                         }}
                       >
-                        Why holders care
+                        Why this matters
                       </div>
                       <p
                         style={{
@@ -1408,7 +1401,7 @@ export default function RepoList({
                   )}
 
                   <div style={rubricSectionGridStyle('bi', hasSL, hasTM, isMobile)}>
-                    <RubricSectionTitle hint={BI_WEIGHTS_TOOLTIP_SHORT}>Builder standards</RubricSectionTitle>
+                    <RubricSectionTitle hint={BI_WEIGHTS_TOOLTIP_SHORT}>Evidence standards</RubricSectionTitle>
                     {integritySectionFraming(repo, normie) && (
                       <p className="rubric-source-clamp" style={{ fontSize: '10px', color: 'var(--text-muted)', margin: '0 0 6px', lineHeight: 1.35 }}>
                         {integritySectionFraming(repo, normie)}
@@ -1669,16 +1662,6 @@ export default function RepoList({
       ) : (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {paintedRepos.map(repo => renderRepoCard(repo))}
-        {gatedRepos.length > 0 && (
-          <div style={{ position: 'relative' }}>
-            <GateBlur locked>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {gatedRepos.map(repo => renderRepoCard(repo))}
-              </div>
-            </GateBlur>
-            <GateOverlay />
-          </div>
-        )}
       </div>
       )}
     </div>

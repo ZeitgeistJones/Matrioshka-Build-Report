@@ -12,7 +12,7 @@ export function makeUnscoredRecentRepo(gh: GitHubRepo): Repo {
     id: gh.name,
     name: gh.name,
     githubSlug: gh.name,
-    tag: 'theoretical' as Tag,
+    tag: (gh.name === 'murmuration' ? 'product' : 'brain') as Tag,
     status: 'active',
     confidence: 'low',
     tokenMechanic: null,

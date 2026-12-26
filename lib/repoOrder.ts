@@ -66,7 +66,7 @@ function scoredBySlug(handScored: Repo[], autoScored: Repo[]): Map<string, Repo>
 /**
  * Walk GitHub's trackable repo list in pushed_at order and emit one card per repo.
  * Uses hand-scored / autoscore cache when available; otherwise an unscored placeholder.
- * Matches https://github.com/clawdbotatg?tab=repositories without skipping rows.
+ * Matches https://github.com/Matrioshka Brain?tab=repositories without skipping rows.
  */
 export function buildReposInGithubOrder(
   githubOrder: GitHubRepo[],

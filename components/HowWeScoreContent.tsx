@@ -35,7 +35,7 @@ function buildTocLinks(chronicle: ChronicleBannerData | null, communityContextEn
     links.push({ href: '#hw-score-community', label: 'Community context' })
   }
   if (chronicle?.lastUpdated || chronicle?.summary) {
-    links.push({ href: '#chronicle', label: 'Latest Chronicle' })
+    links.push({ href: '#chronicle', label: 'Latest brain update' })
   }
   links.push(
     { href: '#hw-score-layers', label: 'Context layers' },
@@ -82,11 +82,8 @@ function TocNav({
 }
 
 const TAG_PILLS: { tag: Tag; label: string }[] = [
-  { tag: 'direct', label: TAG_LABELS.direct },
-  { tag: 'supply-lock', label: TAG_LABELS['supply-lock'] },
-  { tag: 'indirect', label: TAG_LABELS.indirect },
-  { tag: 'infrastructure', label: TAG_LABELS.infrastructure },
-  { tag: 'theoretical', label: TAG_LABELS.theoretical },
+  { tag: 'brain', label: TAG_LABELS.brain },
+  { tag: 'product', label: TAG_LABELS.product },
 ]
 
 interface Props {
@@ -106,28 +103,33 @@ export default function HowWeScoreContent({
     <>
       <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '12px' }}>
         Four Ecosystem Grades at the top, plus Repo Grades on each card. Together they answer: is the builder
-        shipping, does value flow to holders (through direct burn and through shipping leverage), and how do repos
-        score on safety and transparency?
+        shipping, is the two-speed brain real and evidence-backed, does the first product actually run on the
+        public read API, and do both repos meet the project&apos;s honesty and safety rules?
       </p>
 
       <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.55, marginBottom: '16px' }}>
         Grades come from{' '}
         <strong style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>launch baseline</strong>{' '}
-        (fixed Jun 15 snapshot) or{' '}
+        (fixed Dec 26 snapshot) or{' '}
         <strong style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>live AI</strong>{' '}
-        (auto-inferred or paid Rescore). Live AI reads{' '}
-        <a href="#context" style={{ color: 'var(--accent)' }}>scoring context</a> — rules, repo cheat sheet, and Chronicle
-        timeline — plus each repo&apos;s GitHub files. Plain-English grade tour:{' '}
+        (overnight autoscore). Live AI reads{' '}
+        <a href="#context" style={{ color: 'var(--accent)' }}>scoring context</a> — rules, repo cheat sheet, and the
+        public milestone timeline — plus each repo&apos;s GitHub files. Plain-English grade tour:{' '}
         <Link href="/start#sh-scores" style={{ color: 'var(--accent)' }}>Start Here → The grades</Link>.
-        Score / Rescore wallet notes:{' '}
-        <Link href="/start#sh-wallet" style={{ color: 'var(--accent)' }}>Start Here → Wallets &amp; Rescore</Link>.
         Affiliation and disclaimers:{' '}
         <Link href="/about" style={{ color: 'var(--accent)' }}>About</Link>.
+        This site does not use a wallet.
       </p>
 
       <TocNav chronicle={chronicle} communityContextEnabled={communityContextEnabled} />
 
       <h2 style={{ ...H2_STYLE, marginTop: 0 }}>Scoring methodology</h2>
+      <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.65, marginBottom: '16px' }}>
+        This is a Matrioshka-native system. It scores what these two repos actually are: an open-source two-speed
+        market brain, and the first product built on its read API. It does not score token burns, supply locks,
+        or CLAWD-style holder economics. $MATRIOSHKA is a community token; the open-source brain is free, and
+        own-copy mode has no token.
+      </p>
       <HowWeScoreRubrics />
 
       <section id="hw-score-grades" style={{ marginBottom: '20px' }}>
@@ -137,65 +139,34 @@ export default function HowWeScoreContent({
         <div className="how-we-score-card" style={{ ...CARD_STYLE, fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
           <ul style={{ margin: 0, paddingLeft: '18px' }}>
             <li>
-              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Builder activity</strong> — GitHub velocity across ~150–200 repos (
+              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Builder activity</strong> — GitHub velocity across the two tracked repos (
               <a href="#hw-score-rubrics" style={{ color: 'var(--accent)' }}>see rubric</a>
               ). Not on repo cards.
               <span style={{ display: 'block', marginTop: '4px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                Fixed targets tuned to this org&apos;s recent shipping pace — compares velocity to those benchmarks, not
-                per-repo quality. Rolling baselines planned.
+                Targets are tuned to squash-heavy history on matrioshka-brain and murmuration — not a 150-repo org.
               </span>
             </li>
             <li style={{ marginTop: '6px' }}>
-              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Holder economics</strong> — commit-weighted average of the direct-burn and supply-lock repos; infra excluded (
+              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Brain quality</strong> — the core brain repo, scored on two-speed architecture, evidence for every number, and paper-first safety (
               <a href="#hw-score-rubrics" style={{ color: 'var(--accent)' }}>see rubric</a>
-              ). When less than 20% of a window&apos;s commits land on holder-facing repos, the grade is scaled down (to a floor of 0.35×) to reflect thin holder attention — the unadjusted quality number is kept separately.
+              ).
             </li>
             <li style={{ marginTop: '6px' }}>
-              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Shipping leverage</strong> — sibling holder-value grade: a commit-weighted average of the infrastructure, indirect, and theoretical repos, scored on how much they multiply the builder&apos;s ability to ship consumer apps that burn or lock CLAWD (
+              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Public leverage</strong> — the product repo, scored on whether it is a real client of the brain read API and keeps evidence checkable (
               <a href="#hw-score-rubrics" style={{ color: 'var(--accent)' }}>see rubric</a>
-              ). These repos are excluded from Holder economics and roll up here instead of only as per-card scores.
+              ).
             </li>
             <li style={{ marginTop: '6px' }}>
-              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Builder standards</strong> — commit-weighted rubric quality across all scored repos, including infrastructure (
+              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Evidence standards</strong> — commit-weighted honesty, safety, transparency, architecture alignment, and tests across both repos (
               <a href="#hw-score-rubrics" style={{ color: 'var(--accent)' }}>see rubric</a>
               ).
             </li>
           </ul>
           <p style={{ margin: '10px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-            Use the period toggle (7d / 30d / 60d) on the Ecosystem Grades panel. Repos with more commits in the window weigh more in economic and builder-standards blends.
+            Use the period toggle (7d / 30d / 60d) on the Ecosystem Grades panel. Repos with more commits in the window weigh more.
           </p>
         </div>
       </section>
-
-      {communityContextEnabled && (
-        <section id="hw-score-community" style={{ marginBottom: '20px' }}>
-          <h3 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>
-            Community context
-          </h3>
-          <div className="how-we-score-card" style={{ ...CARD_STYLE, fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            <p style={{ margin: 0 }}>
-              Holders can submit real-world context on a repo — onchain state, governance, or utility that GitHub activity
-              cannot show. Submitting burns a small amount of CLAWD; voting is free for holders. Enough net upvotes
-              auto-accepts context, which the AI then reads on the next paid rescore.
-            </p>
-            <p style={{ margin: '10px 0 0', fontWeight: 500, color: 'var(--text-primary)', fontSize: '12px' }}>
-              How to add context
-            </p>
-            <ol style={{ margin: '6px 0 0', paddingLeft: '18px', fontSize: '12px', color: 'var(--text-secondary)' }}>
-              <li style={{ marginBottom: '4px' }}>Find the repo on the homepage.</li>
-              <li style={{ marginBottom: '4px' }}>Expand the card.</li>
-              <li style={{ marginBottom: '4px' }}>Submit context (small CLAWD burn) — voting is free for holders.</li>
-              <li>Accepted context is read on the next paid rescore.</li>
-            </ol>
-            <p style={{ margin: '10px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-              Sources are encouraged — context with no source is labeled &quot;No source provided.&quot; Accepted context is
-              grounding the AI weighs, not a direct score override. See{' '}
-              <a href="#hw-score-layers" style={{ color: 'var(--accent)' }}>how context layers work</a>. Every submission,
-              its votes, and its acceptance are public and permanently logged.
-            </p>
-          </div>
-        </section>
-      )}
 
       <h2 style={H2_STYLE}>Context and grounding</h2>
 
@@ -216,25 +187,20 @@ export default function HowWeScoreContent({
         >
           <ol style={{ margin: 0, paddingLeft: '18px' }}>
             <li style={{ marginBottom: '6px' }}>
-              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Repo files</strong> — README, tests, CI,
-              SECURITY.md (builder standards rows).
+              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Repo files</strong> — README, crates, docs, tests, CI.
             </li>
             <li style={{ marginBottom: '6px' }}>
-              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Scoring handbook</strong> — rules, repo
-              cheat sheet, Chronicle timeline below (economics, tags, Holder economics vs Shipping leverage).
+              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Scoring handbook</strong> — rules, the two-repo cheat sheet, and the public milestone timeline.
             </li>
             <li>
-              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Community submissions</strong> — holder
-              tips with sources; weighed on rescore, not guaranteed to move the letter.
+              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>Live sites</strong> — matrioshka.metavert.io and murmuration.metavert.io as public evidence the software is running.
             </li>
           </ol>
           <p style={{ margin: '10px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
             <strong style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>When they disagree:</strong> repo files
-            win on safety and testing claims; the handbook wins on economic story unless community cites verifiable
-            on-chain facts. Live Root files + README are the current state — scores and rescore blurbs must not invent
-            missing docs when those files are listed. For infra/shipping-leverage repos, builder-standards
-            &quot;governance / ecosystem alignment&quot; defaults mid unless the repo is misleading about CLAWD&apos;s role
-            (omitting the words CLAWD or Larv.ai is not enough for low).
+            win on architecture, tests, and safety claims. The handbook wins on what this project is for.
+            Scores must not invent missing docs when Root files and the README already list them.
+            Do not penalize a repo for omitting token-burn language.
           </p>
         </div>
       </section>
@@ -258,7 +224,7 @@ export default function HowWeScoreContent({
           Build brief
         </h3>
         <p style={{ margin: 0 }}>
-          Daily AI summary above Grades — what repos moved in the last 24h and what kind of work landed. Generated after the autoscore cron from commit messages.
+          Daily AI summary above Grades — what the two tracked repos moved in the last 24h. Generated after the autoscore cron from commit messages.
         </p>
       </section>
 
@@ -300,7 +266,7 @@ export default function HowWeScoreContent({
           Repo tags
         </h3>
         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px', lineHeight: 1.5 }}>
-          Tag picks which holder-value grade applies — direct/supply-lock get Holder economics (direct CLAWD burn or lock); infra/indirect/theoretical get Shipping leverage. Every repo gets builder standards.{' '}
+          Tag picks which quality grade applies — brain gets Brain quality; product gets Public leverage. Every repo gets Evidence standards.{' '}
           <a href="#hw-score-rubrics" style={{ color: 'var(--accent)' }}>Row definitions →</a>
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -338,8 +304,8 @@ export default function HowWeScoreContent({
       </CollapsibleSection>
 
       <p style={{ marginTop: '20px', fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-        Scores are interpretive — launch baseline grades are a fixed snapshot; live AI scores update via Rescore. This is an
-        independent community project, not an official builder source.
+        Scores are interpretive — launch baseline grades are a fixed snapshot; live AI scores update overnight.
+        This is an independent community project, not an official builder source. No wallet is required to read the site.
       </p>
     </>
   )

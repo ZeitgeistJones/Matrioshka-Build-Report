@@ -18,14 +18,13 @@ export const LIFECYCLE_STYLES: Record<RepoLifecycle, { color: string; bg: string
 
 const DONE_BI_MIN_PCT = 80
 
-/** Completed supply-lock: quiet + strong integrity; excludes living governance. */
+/** Quiet + strong evidence standards can read as Done; these two living repos usually stay Shipping/Stable. */
 function inferDone(repo: Repo, commitsInWindow: number): boolean {
   if (commitsInWindow > 0) return false
-  if (getEffectiveTag(repo) !== 'supply-lock') return false
   if (repo.builderIntegrity.pct < DONE_BI_MIN_PCT) return false
   const role = getCriticalPathRole(repo.githubSlug)?.role
-  if (role === 'governance') return false
-  return true
+  if (role === 'brain-core' || role === 'read-api-product') return false
+  return getEffectiveTag(repo) === 'product' || getEffectiveTag(repo) === 'brain'
 }
 
 export function computeRepoLifecycle(repo: Repo, commitsInWindow: number): RepoLifecycle {
@@ -39,7 +38,7 @@ export function lifecycleHint(lifecycle: RepoLifecycle): string | null {
     return 'Launch promise held — quiet is success.'
   }
   if (lifecycle === 'stable') {
-    return 'No commits this window — stable is normal for locks, waiting burns, and infra.'
+    return 'No commits this window — quiet can still be healthy for these repos.'
   }
   return null
 }

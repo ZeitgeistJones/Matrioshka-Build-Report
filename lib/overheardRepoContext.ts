@@ -56,7 +56,7 @@ export async function getOverheardRepoContext(repoSlug: string): Promise<Overhea
     name: slug,
     tag: null,
     status: null,
-    summary: gh?.description?.trim() || 'Trackable clawdbotatg repo — no scored summary yet.',
+    summary: gh?.description?.trim() || 'Trackable Matrioshka Brain repo — no scored summary yet.',
     adminNote: adminNoteForSlug(notes, slug),
   }
 }

@@ -392,9 +392,7 @@ function tokenMechanicTagCommitCounts(
     const w = live ? commitsInWindow(live, period, window) : 0
     if (w <= 0) continue
     const tag = effectiveTag(repo)
-    if (tag === 'direct') counts.direct += w
-    else if (tag === 'supply-lock') counts.lock += w
-    else if (tag === 'indirect') counts.indirect += w
+    if (tag === 'brain') counts.direct += w
     else counts.infra += w
   }
   return counts
@@ -481,9 +479,9 @@ export function consumerEconomicRepos(repos: Repo[]): Repo[] {
   return reposWithScoredTokenMechanic(repos)
 }
 
-/** Soft multiplier when holder-facing work is a small share of total commits. */
-function holderCoverageMultiplier(coverageRatio: number): number {
-  return 0.35 + 0.65 * Math.min(1, coverageRatio / 0.2)
+/** Two-repo system: Brain quality follows the brain repo. Do not penalize when Murmuration also ships. */
+function holderCoverageMultiplier(_coverageRatio: number): number {
+  return 1
 }
 
 function holderCoveragePctFromTags(
@@ -564,22 +562,22 @@ function tokenMechanicSummary(pct: number, period: Period): string {
           : 'this week'
   if (pct >= 80) {
     return period === '60d'
-      ? 'Burn-app repos with the most commits over 60 days score strongly on token mechanic rubrics.'
-      : `Burn-app repos with the most commits ${window} score strongly on token mechanic rubrics.`
+      ? 'The brain repo scores strongly on two-speed architecture, evidence, and paper-first safety over 60 days.'
+      : `The brain repo scores strongly on Brain quality ${window}.`
   }
   if (pct >= 60) {
     return period === '60d'
-      ? 'Heavy 60-day commit repos mostly show solid burn-app economic scores.'
-      : `Heavy commit burn apps mostly show solid token mechanic scores ${window}.`
+      ? 'The brain repo mostly holds up on architecture, evidence, and paper-first safety over 60 days.'
+      : `The brain repo mostly holds up on Brain quality ${window}.`
   }
   if (pct >= 40) {
     return period === '60d'
-      ? 'Burn-app economic scores are mixed where commit volume landed over 60 days.'
-      : `Burn-app economic scores are mixed where commit volume landed ${window}.`
+      ? 'Brain quality is mixed over 60 days — architecture, evidence, or safety has soft spots.'
+      : `Brain quality is mixed ${window}.`
   }
   return period === '60d'
-    ? 'Most 60-day commits on burn apps landed on weaker token mechanic scores.'
-    : `Most burn-app commits ${window} landed on weaker token mechanic scores.`
+    ? 'The brain repo scored weakly on architecture, evidence, or paper-first safety over 60 days.'
+    : `The brain repo scored weakly on Brain quality ${window}.`
 }
 
 function calcTokenMechanicGradeUnified(stats: GitHubStats, repoSet: Repo[], period: Period): TokenMechanicGrade {
@@ -654,7 +652,7 @@ function calcTokenMechanicGradeUnified(stats: GitHubStats, repoSet: Repo[], peri
     trend: period === '60d' ? 'flat' : trendDirection(pct, priorPct),
     summary: tokenMechanicSummary(pct, period),
     signals: [
-      { label: 'CLAWD economic impact', level: toLevel(impactAvg / 100), pct: impactAvg },
+      { label: 'Brain quality', level: toLevel(impactAvg / 100), pct: impactAvg },
       { label: 'Mechanism clarity', level: toLevel(clarityAvg / 100), pct: clarityAvg },
       { label: 'Economic alignment', level: toLevel(alignmentAvg / 100), pct: alignmentAvg },
       {
@@ -851,10 +849,10 @@ export function calcIntegrityGrade(stats: GitHubStats | null, period: Period, re
   }
 
   const V5_SIGNAL_LABELS: { row: string; display: string }[] = [
-    { row: BI_ROW_LABELS[0], display: 'On-chain commitments' },
-    { row: BI_ROW_LABELS[1], display: 'User safety' },
+    { row: BI_ROW_LABELS[0], display: 'Honesty of claims' },
+    { row: BI_ROW_LABELS[1], display: 'Safety posture' },
     { row: BI_ROW_LABELS[2], display: 'Transparency' },
-    { row: BI_ROW_LABELS[3], display: 'Governance & alignment' },
+    { row: BI_ROW_LABELS[3], display: 'Architecture alignment' },
     { row: BI_ROW_LABELS[4], display: 'Security & testing' },
   ]
 

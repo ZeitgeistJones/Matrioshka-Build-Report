@@ -1,6 +1,6 @@
 /** Client-safe helpers for composing X/Twitter posts. */
 
-export const TBR_SITE_URL = 'https://the-build-report.vercel.app'
+export const TBR_SITE_URL = 'https://matrioshka-build-report.vercel.app'
 /** X free-tier limit; URLs in the body count as 23 chars each. */
 export const X_CHAR_LIMIT = 280
 const X_URL_WEIGHT = 23

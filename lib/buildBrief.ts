@@ -38,10 +38,10 @@ import {
 } from '@/lib/gradeCardCopy'
 import { isConsumerEconomicScored } from '@/lib/economicGrade'
 
-const DIGEST_KEY_PREFIX = 'build-report:daily-digest:'
-const BRIEF_KEY_PREFIX = 'build-report:build-brief:'
+const DIGEST_KEY_PREFIX = 'matrioshka-build-report:daily-digest:'
+const BRIEF_KEY_PREFIX = 'matrioshka-build-report:build-brief:'
 const DIGEST_TTL_SEC = 90 * 24 * 3600
-/** Edition calendar for Yesterday's Build + Needle (clawdbotatg / MDT–MST). */
+/** Edition calendar for Yesterday's Build + Needle (Matrioshka Brain / MDT–MST). */
 export const EDITION_TZ = 'America/Denver'
 
 export interface RepoBuildActivity {
@@ -61,7 +61,7 @@ export interface CardBlurbs {
   builder: string
   economic: string
   integrity: string
-  /** Optional — older cached digests predate the Shipping leverage card; panel falls back to live copy. */
+  /** Optional — older cached digests predate the Public leverage card; panel falls back to live copy. */
   leverage?: string
   /** Optional plain-English ("normie") versions; older cached digests omit these and the panel falls back. */
   normie?: CardNormieBlurbs
@@ -208,7 +208,7 @@ export function collectBuildActivityForMountainDay(
     if (!commits.length) continue
     out.push({
       slug,
-      tag: tagBySlug.get(slug) ?? 'theoretical',
+      tag: tagBySlug.get(slug) ?? 'brain',
       commits,
     })
   }
@@ -249,7 +249,7 @@ function formatTopReposContext(stats: GitHubStats, repos: Repo[]): string {
     const holderLabel = holder.length
       ? holder.map(r => `${r.name} (${r.commits})`).join(', ')
       : 'none'
-    return `  ${period}: top shipping — ${shipLabel}; top holder-facing — ${holderLabel}`
+    return `  ${period}: top shipping — ${shipLabel}; top brain-repo — ${holderLabel}`
   })
   return `PER-PERIOD TOP PROJECTS (you may name 1-2 when one dominates a card):\n${lines.join('\n')}`
 }
@@ -269,9 +269,9 @@ function formatGradeContext(stats: GitHubStats, repos: Repo[]): string {
       return [
         `${period} window:`,
         `  Builder activity: ${bg.letter} (${bg.pct}%), ${trend}`,
-        `  Holder economics: ${tg.letter} (${tg.pct}%), ${tg.counts.repos} repos in sample${tg.holderCoveragePct != null ? `, ${tg.holderCoveragePct}% holder-facing commit share` : ''}`,
-        `  Shipping leverage: ${sg.letter} (${sg.pct}%), ${sg.counts.repos} infra/tooling repos in sample`,
-        `  Builder standards: ${ig.letter} (${ig.pct}%), ${ig.counts.commitWeight} commits weighted (${ig.counts.low} low / ${ig.counts.mid} mid / ${ig.counts.high} high)`,
+        `  Brain quality: ${tg.letter} (${tg.pct}%), ${tg.counts.repos} repos in sample${tg.holderCoveragePct != null ? `, ${tg.holderCoveragePct}% brain-repo commit share` : ''}`,
+        `  Public leverage: ${sg.letter} (${sg.pct}%), ${sg.counts.repos} product repos in sample`,
+        `  Evidence standards: ${ig.letter} (${ig.pct}%), ${ig.counts.commitWeight} commits weighted (${ig.counts.low} low / ${ig.counts.mid} mid / ${ig.counts.high} high)`,
       ].join('\n')
     })
     .join('\n\n')
@@ -324,7 +324,7 @@ function buildFallbackDigest(
     const leverageCount = activity.length - burnCount
     if (burnCount && leverageCount) {
       general += `${burnCount} burn-app repo${burnCount === 1 ? '' : 's'} and ${leverageCount} infra/leverage repo${leverageCount === 1 ? '' : 's'} saw commits. `
-      generalNormie += `${burnCount} holder-facing app${burnCount === 1 ? '' : 's'} and ${leverageCount} behind-the-scenes tool${leverageCount === 1 ? '' : 's'} saw updates. `
+      generalNormie += `${burnCount} brain-repo app${burnCount === 1 ? '' : 's'} and ${leverageCount} behind-the-scenes tool${leverageCount === 1 ? '' : 's'} saw updates. `
     }
     general +=
       'The grade cards below put that activity in context across the 24-hour, 7-day, 30-day, and 60-day windows.'
@@ -394,7 +394,7 @@ function simplifyBriefForNormie(general: string): string {
     return 'It was a quiet day — none of the tracked projects got new updates. The grades above still cover longer windows. Check back tomorrow for a fresher picture of what shipped.'
   }
   return g
-    .replace(/\bburn-app repos?\b/gi, 'holder-facing apps')
+    .replace(/\bburn-app repos?\b/gi, 'brain-repo apps')
     .replace(/\binfra\/leverage repos?\b/gi, 'behind-the-scenes tools')
     .replace(/\brepos?\b/gi, 'projects')
     .replace(/\bcommits?\b/gi, 'updates')
@@ -468,7 +468,7 @@ async function generateDigestWithAi(
 ): Promise<DigestAiPayload | null> {
   if (!hasLlmApiKey()) return null
 
-  const facts = `You write copy for The Build Report — an independent dashboard that tracks clawdbotatg's GitHub repos for $CLAWD holders.
+  const facts = `You write copy for The Build Report — an independent dashboard that tracks Matrioshka Brain's two GitHub repos for people following $MATRIOSHKA.
 
 Summarize ${mountainDateKey} (America/Denver / Mountain calendar day, midnight to midnight).
 
@@ -544,9 +544,9 @@ Return ONLY valid JSON, no markdown fences:
   "cards": {
     "24h": {
       "builder": "2-3 sentences about builder activity for the last 24 hours.",
-      "economic": "2-3 sentences about holder economics for the last 24 hours.",
-      "leverage": "2-3 sentences about shipping leverage for the last 24 hours.",
-      "integrity": "2-3 sentences about builder standards for the last 24 hours.",
+      "economic": "2-3 sentences about brain quality for the last 24 hours.",
+      "leverage": "2-3 sentences about public leverage for the last 24 hours.",
+      "integrity": "2-3 sentences about evidence standards for the last 24 hours.",
       "normie": { "builder": "…", "economic": "…", "leverage": "…", "integrity": "…" }
     },
     "7d": { "builder": "…", "economic": "…", "leverage": "…", "integrity": "…", "normie": { "builder": "…", "economic": "…", "leverage": "…", "integrity": "…" } },
@@ -561,16 +561,16 @@ ${normieVoiceGuidance('gradeCard')}
 Rules:
 - Each card field: 2-3 complete sentences. Each period must sound DISTINCT from the others — a holder toggling 24h vs 30d should read different stories.
 - If a period shows QUIET (zero commits) in PER-PERIOD ACTIVITY, say so plainly in that period's cards. Do not write motivational filler or imply work happened.
-- If holder economics or builder standards have zero commit weight / empty sample, say we cannot draw a strong read for that window yet.
+- If brain quality or evidence standards have zero commit weight / empty sample, say we cannot draw a strong read for that window yet.
 - 60d cards: describe the two-month arc. Do not imply week-over-week trend or compare to a prior 60d window.
 - 24h with no activity: one short honest sentence per card beats three padded ones.
 - CARD COPY MUST BE PLAIN WORDS — no percentages, letter grades, or raw stats dumps in the card fields. You MAY name specific projects when PER-PERIOD TOP PROJECTS shows one repo dominated that window.
 - Never use insider jargon in card copy: no "infra", "R&D", "commits", "repos", "rubric", "token mechanics", "TM", "supply-lock", "direct-tag". Explain like you're talking to a normal person who holds the token, not a developer.
-- Say "holder economics" or "how apps and locks serve $CLAWD holders" instead of "token mechanics" or "burn apps" alone.
-- Shipping leverage = the behind-the-scenes tooling and infrastructure that multiplies how fast the builder can ship apps holders benefit from. It is a sibling lens to holder economics (not direct burn). If the leverage context shows an empty sample or QUIET, say we cannot draw a strong read for that window yet.
-- Builder standards copy = observable rubric quality where commits landed — safety, testing, transparency. Not a moral verdict on the builder. Never say "trust" without context (e.g. trust in documented safety practices). Not moralizing.
+- Say "brain quality" for the core brain repo: two-speed architecture, evidence for every number, paper-first safety. Do not talk about burns, locks, or staking.
+- Public leverage = whether Murmuration is a real product on the brain read API and keeps evidence checkable. It is a sibling lens to brain quality. If the leverage context shows an empty sample or QUIET, say we cannot draw a strong read for that window yet.
+- Evidence standards copy = observable rubric quality where commits landed — safety, testing, transparency. Not a moral verdict on the builder. Never say "trust" without context (e.g. trust in documented safety practices). Not moralizing.
 - If standards context shows below 60% or mostly low-scoring commits, the copy must acknowledge weak rubric scores — do not describe the window as steady, polished, or low-risk unless that matches the grade context.
-- Holder economics context may show low holder-facing commit share — if so, say plainly that most shipping was background tooling and holder value delivery was thin this window.
+- If most commits this window landed on Murmuration, say the brain repo was quieter — do not invent missing work.
 - Card fields should stay high-level and plain.`
 
   try {

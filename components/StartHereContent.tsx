@@ -303,7 +303,7 @@ export default function StartHereContent() {
                 {inner}
                 <AnalogyDetails
                   label="Rescore fee"
-                  text="A tiny toll that gets converted into a $CLAWD burn — you're paying for a fresh look, and the ecosystem gets a supply cut as a side effect."
+                  text="v1 is readable with no wallet. Overnight autoscore refreshes grades when the two tracked repos ship."
                 />
               </div>
             </CollapsibleSection>

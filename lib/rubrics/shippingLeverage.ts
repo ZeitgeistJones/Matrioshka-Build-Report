@@ -3,12 +3,11 @@ import type { RubricRow, Tag } from '@/lib/scores'
 export const SL_WEIGHTS = new Set(['40%', '35%', '25%'])
 
 export const SL_LABELS = [
-  'Multiplies builder shipping capacity',
-  'Downstream path to holder value',
-  'Role in ecosystem workflow',
+  'Built on the brain read API',
+  'Evidence stays checkable downstream',
+  'Useful as a first-party product',
 ] as const
 
-/** Legacy infra TM rows — mapped when displaying old scores as shipping leverage. */
 export const LEGACY_SL_TM_LABELS = [
   'CLAWD mechanic enablement',
   'Clarity of economic role in ecosystem',
@@ -19,13 +18,13 @@ export const LEGACY_SL_TM_LABELS = [
 ] as const
 
 export const SL_WEIGHT_BY_LABEL: Record<string, string> = {
-  'Multiplies builder shipping capacity': '40%',
-  'Downstream path to holder value': '35%',
-  'Role in ecosystem workflow': '25%',
+  'Built on the brain read API': '40%',
+  'Evidence stays checkable downstream': '35%',
+  'Useful as a first-party product': '25%',
 }
 
 export function hasShippingLeverageTag(tag: Tag): boolean {
-  return tag === 'indirect' || tag === 'infrastructure' || tag === 'theoretical'
+  return tag === 'product'
 }
 
 export function validateShippingLeverageRows(rows: unknown[]): rows is RubricRow[] {
@@ -75,10 +74,10 @@ export function slRubricLevelScore(
   return 33
 }
 
-export const SL_PROMPT = `- shippingLeverage (indirect, infrastructure, theoretical tags ONLY — replaces tokenMechanic):
-  Set tokenMechanic to null. Score indirect ecosystem value: how much this repo multiplies the builder's ability to ship consumer apps that benefit holders.
-  "Multiplies builder shipping capacity" (40%): High = on the critical path for autonomous shipping (e.g. clawd-harness, clawd-containers, dead-simple-agent, ethskills, nerve-cord); Mid = useful dev tooling / agent scaffolds with credible downstream apps or adapters (documented engines, hooks, or clawd-* integration links count); Low = generic scaffold or no distinguishable multiplier.
-  "Downstream path to holder value" (35%): High = clear causal line to consumer apps that burn/lock CLAWD; Mid = indirect but credible (faster shipping → more burn apps). Links to clawd-* adapters/harnesses or a documented path for builders to ship agents → mid minimum. Low = no credible holder path. Do NOT require the README to say "CLAWD" or "holder value" for mid.
-  "Role in ecosystem workflow" (25%): High = actively used in builder workflow with recent pushes; Mid = maintained but secondary; Low = dormant R&D or unclear adoption.
+export const SL_PROMPT = `- shippingLeverage (product tag ONLY — this is Public leverage, not CLAWD shipping):
+  Set tokenMechanic to null. Score how well this app uses Matrioshka Brain as the source of truth.
+  "Built on the brain read API" (40%): High = README and code show it gathers nothing itself and reads /api/v1 (universe, bars, trades, holders, features, stream). Mid = uses the brain but still has its own data path. Low = independent scraper with no brain dependency.
+  "Evidence stays checkable downstream" (35%): High = numbers link back to brain evidence hashes / provider responses; replay never sees the future. Mid = attributes CoinGecko/brain but thin per-number proof. Low = unsourced market claims or predictions.
+  "Useful as a first-party product" (25%): High = live public app (murmuration.metavert.io) that shows what the brain perceives. Mid = runnable but thin product. Low = demo stub or README-only.
 
-  Low direct CLAWD burn in-repo is expected — do not penalize for absence of burns. Judge multiplier effect on the autonomous-builder thesis. Ground levels in the Root files + README excerpt — never claim docs/features are missing when they appear there.`
+  Do NOT score token burns, staking, or holder gates. Murmuration wallet connect is read-only.`

@@ -1,8 +1,8 @@
 import { getRedis } from '@/lib/redis'
 import { Repo } from './scores'
 
-const EXCLUDED_KEY = 'build-report:repo-excluded'
-const CACHE_KEY_PREFIX = 'build-report:autoscore:v3:'
+const EXCLUDED_KEY = 'matrioshka-build-report:repo-excluded'
+const CACHE_KEY_PREFIX = 'matrioshka-build-report:autoscore:v3:'
 
 export async function getExcludedSlugs(): Promise<Record<string, boolean>> {
   try {

@@ -12,9 +12,9 @@ import {
   type TrackableRepoPush,
 } from '@/lib/github'
 
-const SNAPSHOT_KEY = 'build-report:utility-index:snapshot'
-const UPDATED_AT_KEY = 'build-report:utility-index:updatedAt'
-const LOCK_KEY = 'build-report:utility-index:lock'
+const SNAPSHOT_KEY = 'matrioshka-build-report:utility-index:snapshot'
+const UPDATED_AT_KEY = 'matrioshka-build-report:utility-index:updatedAt'
+const LOCK_KEY = 'matrioshka-build-report:utility-index:lock'
 const LOCK_TTL_SEC = 90
 const TIME_BUDGET_MS = 270_000
 const DEFAULT_LLM_CAP = 15
@@ -208,7 +208,7 @@ async function extractUtilities(params: {
 }): Promise<{ clawdUtility: string; cvUtility: string; confidence: UtilityConfidence } | null> {
   if (!hasLlmApiKey()) return null
 
-  const prompt = `Extract holder-facing utility for one clawdbotatg GitHub repo.
+  const prompt = `Extract brain-repo utility for one Matrioshka Brain GitHub repo.
 
 Repo: ${params.slug}
 Description: ${params.description || '(none)'}
@@ -225,9 +225,9 @@ Return ONLY JSON:
 {"clawdUtility":"one plain sentence OR none","cvUtility":"one plain sentence OR none"}
 
 Rules:
-- clawdUtility = how holding/using $CLAWD matters for this repo (burn, gate, payment, lock). Use "none" if it does not touch CLAWD for holders.
-- cvUtility = how Conviction/CV (staking weight, governance) matters. Use "none" if not CV-related. CV burns are NOT CLAWD burns.
-- Infra/tooling with no token mechanic → both "none" is correct.
+- clawdUtility = whether this repo mentions $MATRIOSHKA holder staking, voting, or research questions. Use "none" if it does not. Do not score burns.
+- cvUtility = community voting / research-question surfaces. Use "none" if not related.
+- The open-source brain is free; own-copy mode has no token.
 - Never invent a release/upgrade date.
 - Keep the repo slug meaning accurate; no vague stand-ins.`
 

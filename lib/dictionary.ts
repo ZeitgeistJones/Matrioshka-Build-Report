@@ -54,7 +54,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'Burn',
     short: 'Permanently destroying tokens so total supply goes down.',
     definition:
-      'Tokens are sent somewhere nobody can recover them. Supply shrinks. Different from a [[supply-lock]] (parked, not destroyed). On this site, “burn” usually means $CLAWD unless the blurb says otherwise (e.g. CV).',
+      'Tokens are sent somewhere nobody can recover them. Supply shrinks. This Build Report does not score $MATRIOSHKA burns.',
     group: 'crypto',
   },
   {
@@ -86,15 +86,15 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'Wallet',
     short: 'An app that holds your tokens and signs actions — like a digital ID + pocket.',
     definition:
-      'MetaMask, Coinbase Wallet, etc. Connecting a wallet proves you control an address. Fees for [[on-chain]] actions are usually paid in ETH even when the token is $CLAWD on Base.',
+      'Phantom, Solflare, etc. Connecting a wallet proves you control an address. This site is readable with no wallet.',
     group: 'crypto',
   },
   {
     id: 'base',
-    term: 'Base',
-    short: 'The blockchain network $CLAWD lives on.',
+    term: 'Solana',
+    short: 'The blockchain Matrioshka Brain reads, and the chain $MATRIOSHKA lives on.',
     definition:
-      'A network built to run Ethereum-style [[smart-contract]]s with lower fees. When blurbs say “on Base,” they mean this chain — not “basic” or “baseline.”',
+      'A high-throughput chain. The brain reads Solana market data. $MATRIOSHKA is a community token on this chain. The open-source brain itself is free.',
     group: 'crypto',
   },
   {
@@ -110,7 +110,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'Staking / staked',
     short: 'Locking tokens to earn rights or rewards — not the same as burning them.',
     definition:
-      'You keep ownership (usually) but can’t freely sell while staked. On this site, CV (conviction) is earned by staking $CLAWD — different from a [[burn]].',
+      'You keep ownership (usually) but can’t freely sell while staked. On the community site, staking $MATRIOSHKA adds vote weight. This Build Report does not score staking yield.',
     group: 'crypto',
   },
   {
@@ -118,7 +118,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'Token economics (tokenomics)',
     short: 'How a token’s supply, burns, locks, and incentives are supposed to work.',
     definition:
-      'The “money design” around a token. Score blurbs use it when asking whether a repo aligns with $CLAWD’s economy or is agnostic plumbing.',
+      'The “money design” around a token. This site scores the brain and Murmuration, not $MATRIOSHKA burns or staking.',
     group: 'crypto',
   },
   {
@@ -132,9 +132,9 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
   {
     id: 'eth',
     term: 'ETH (Ethereum)',
-    short: 'The main coin used to pay network fees on Ethereum-style chains (including Base).',
+    short: 'The main coin used to pay network fees on Ethereum-style chains.',
     definition:
-      'Even when you’re dealing with $CLAWD on [[base]], small ETH fees often show up for [[on-chain]] actions like Rescore. Not the same token as $CLAWD.',
+      'Not the same as SOL or $MATRIOSHKA. This v1 site does not require ETH, a wallet, or a paid rescore.',
     group: 'crypto',
   },
   {
@@ -206,7 +206,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'ERC-8004',
     short: 'A proposed standard for putting agents on-chain in a common way.',
     definition:
-      'Shows up in this ecosystem’s “get agents onchain” docs. Treat it like a shared rulebook for agent identity/jobs — not a $CLAWD burn by itself.',
+      'A shared rulebook for agent identity and jobs. Not a Matrioshka Brain score by itself.',
     group: 'crypto',
   },
   {
@@ -594,7 +594,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'WETH',
     short: 'Wrapped ETH — ETH in [[erc-20]] token form so it can go through token routers.',
     definition:
-      'Many DEX routes hop through WETH (e.g. USDC → WETH → CLAWD). It’s still ETH economically; the wrap is plumbing.',
+      'Wrapped ETH. Many Ethereum DEX routes hop through WETH. Not used by this Solana-facing Build Report.',
     group: 'crypto',
   },
   {
@@ -610,7 +610,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'x402',
     short: 'A payment protocol pattern for paying for API/agent work over HTTP-ish flows.',
     definition:
-      'Shows up when job marketplaces auto-collect USDC/CLAWD for work. Think “pay-to-call” plumbing, often paired with a DEX swap into the project token.',
+      'A dollar-pegged token. Think “pay-to-call” plumbing. This site does not score token payments.',
     group: 'crypto',
   },
   {
@@ -887,7 +887,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'Infrastructure (infra)',
     short: 'Behind-the-scenes tools that help other apps ship — not the consumer app itself.',
     definition:
-      'Orchestrators, agent hosts, shared skill packs, etc. Scored more on leverage and safety-of-ops than on “did this button burn $CLAWD?”',
+      'Orchestrators, agent hosts, shared skill packs, etc. This site scores the two-speed brain and Murmuration, not token burns.',
     group: 'ops',
   },
   {
@@ -1063,7 +1063,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'Payment settlement',
     short: 'The step where money is actually collected, routed, and finalized.',
     definition:
-      'For CLAWD burn apps: payment in → buy/burn path completes. An orchestrator may run jobs but leave settlement to a separate [[on-chain]] service.',
+      'When a payment or on-chain step actually finishes. The brain’s live path stays off unless the owner enables it.',
     group: 'crypto',
   },
   {
@@ -1103,7 +1103,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'MetaMask',
     short: 'A popular browser [[wallet]] for Ethereum-style chains.',
     definition:
-      'One way to hold tokens and sign actions. Coinbase Wallet is another. Connecting a wallet proves control of an address — it doesn’t by itself burn $CLAWD.',
+      'One way to hold tokens and sign actions. Connecting a wallet proves control of an address. This site does not require a wallet.',
     group: 'crypto',
   },
   {
@@ -1111,7 +1111,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     term: 'Ad-hoc',
     short: 'One-off / as-needed — not a standing product or shipping system.',
     definition:
-      'In score blurbs (e.g. clawd-research), “ad-hoc” means scratch-pad or lab-notebook work: useful exploration, but not production code other builders depend on every day. That framing usually keeps shipping-leverage scores low.',
+      'In score blurbs, “ad-hoc” means scratch-pad or lab-notebook work: useful exploration, but not production code other builders depend on every day.',
     group: 'coding',
   },
   {

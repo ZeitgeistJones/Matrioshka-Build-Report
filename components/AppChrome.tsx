@@ -68,7 +68,7 @@ export default function AppChrome({ children }: { children: React.ReactNode }) {
           color: 'var(--text-muted)',
         }}
       >
-        The Build Report is an independent community project. Not affiliated with clawdbotatg, Austin Griffith, or the core team. Not financial advice.
+        The Build Report is an independent community project. Not affiliated with Jon Radoff, Metavert, or the Matrioshka Brain team. Not financial advice.
       </footer>
     </>
   )

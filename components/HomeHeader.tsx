@@ -1,10 +1,9 @@
 'use client'
 
-import RescoreBurnTracker from '@/components/RescoreBurnTracker'
 import { useIsMobile } from '@/hooks/useIsMobile'
 
 interface Props {
-  rescoreBurns: {
+  rescoreBurns?: {
     count: number
     ethPendingInReceiver: number
     clawdBurnedOnChain: number
@@ -15,9 +14,8 @@ interface Props {
   dataStale?: boolean
 }
 
-export default function HomeHeader({ rescoreBurns, latestCommitLabel, dataAsOfLabel, dataStale }: Props) {
+export default function HomeHeader({ latestCommitLabel, dataAsOfLabel, dataStale }: Props) {
   const isMobile = useIsMobile()
-  const showBurn = rescoreBurns && rescoreBurns.clawdBurnedOnChain > 0
 
   return (
     <div
@@ -41,10 +39,10 @@ export default function HomeHeader({ rescoreBurns, latestCommitLabel, dataAsOfLa
             maxWidth: '56ch',
           }}
         >
-          A plain English look at the repos, scored and sourced. Rescored overnight when repos ship.
+          A plain English look at Matrioshka Brain and Murmuration, scored and sourced. Rescored overnight when repos ship.
         </p>
         <p className="site-deck" style={{ marginTop: '8px', lineHeight: 1.5 }}>
-          Independent community project · Interpretive scores ·{' '}
+          Independent community project · Interpretive scores · No wallet required ·{' '}
           <a href="/about">Disclaimer</a>
           {latestCommitLabel && (
             <>
@@ -63,17 +61,6 @@ export default function HomeHeader({ rescoreBurns, latestCommitLabel, dataAsOfLa
           )}
         </p>
       </div>
-
-      {showBurn && (
-        <div style={{ flexShrink: 0, alignSelf: isMobile ? 'stretch' : 'flex-start' }}>
-          <RescoreBurnTracker
-            count={rescoreBurns!.count}
-            ethPendingInReceiver={rescoreBurns!.ethPendingInReceiver}
-            clawdBurnedOnChain={rescoreBurns!.clawdBurnedOnChain}
-            lastBurnAt={rescoreBurns!.lastBurnAt}
-          />
-        </div>
-      )}
     </div>
   )
 }

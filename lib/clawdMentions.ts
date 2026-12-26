@@ -1,7 +1,7 @@
 /**
- * $CLAWD mentions — where and when $CLAWD / clawdbotatg / larv.ai came up outside
- * the builder's own repos. Free sources only: Farcaster, Bluesky, Hacker News,
- * GitHub (other people's repos), and slop.computer podcast transcripts.
+ * $MATRIOSHKA mentions — where and when $MATRIOSHKA / Matrioshka Brain / @MatrioshkaX
+ * came up outside the two tracked repos. Free sources only: Farcaster, Bluesky,
+ * Hacker News, GitHub (other people's repos), and podcast transcripts.
  *
  * Mentions accumulate in one Redis hash with no TTL, so history survives past each
  * source's own search window. Collected by /api/cron/clawd-mentions once a day.
@@ -32,9 +32,9 @@ export interface ClawdMentionCollectResult {
   podcastEpisodesTotal: number
 }
 
-const MENTIONS_KEY = 'build-report:clawd-mentions'
+const MENTIONS_KEY = 'matrioshka-build-report:clawd-mentions'
 /** v2: rescan after filtering room-event lines; legacy "podcast:" ids are dropped on the next run. */
-const PODCAST_SCANNED_KEY = 'build-report:clawd-mentions:podcast-scanned-v2'
+const PODCAST_SCANNED_KEY = 'matrioshka-build-report:clawd-mentions:podcast-scanned-v2'
 const PODCAST_ID_PREFIX = 'podcast2:'
 const LEGACY_PODCAST_ID_PREFIX = 'podcast:'
 const MAX_STORED = 3000
@@ -44,14 +44,13 @@ const MAX_TEXT = 400
  * Plain "clawd" is ambiguous (OpenClaw's old bot name, a Monster High doll), so only
  * the cashtag and project-specific names count as a mention.
  */
-const MENTION_RE = /\$clawd\b|clawdbotatg|larv\.ai|clawdviction/i
+const MENTION_RE = /\$matrioshka\b|matrioshka brain|@matrioshkax|matrioshka-brain/i
 /**
- * slop.computer is clawdbotatg's own show, where bare "clawd" means the bot/token —
- * and speech-to-text never writes the "$", so the strict pattern would miss spoken mentions.
+ * Podcast speech-to-text rarely writes the "$", so spoken "Matrioshka Brain" still counts.
  */
-const PODCAST_MENTION_RE = /\$clawd\b|\bclawd\b|clawdbotatg|larv\.ai|clawdviction/i
-const SEARCH_TERMS = ['$CLAWD', 'clawdbotatg', 'larv.ai', 'clawdviction']
-const UA = { 'User-Agent': 'TheBuildReport/1.0 (+https://the-build-report.vercel.app)' }
+const PODCAST_MENTION_RE = /\$matrioshka\b|matrioshka brain|@matrioshkax|matrioshka-brain/i
+const SEARCH_TERMS = ['$MATRIOSHKA', 'Matrioshka Brain', 'MatrioshkaX', 'matrioshka-brain']
+const UA = { 'User-Agent': 'MatrioshkaBuildReport/1.0' }
 
 function clip(text: string): string {
   const t = text.replace(/\s+/g, ' ').trim()
@@ -198,11 +197,11 @@ async function collectGitHub(): Promise<ClawdMention[]> {
   const token = process.env.GITHUB_TOKEN?.trim()
   const headers: Record<string, string> = { Accept: 'application/vnd.github+json' }
   if (token) headers.Authorization = `Bearer ${token}`
-  // No "$CLAWD" query: GitHub search drops the "$" and matches thousands of Claude "Clawd" mascot repos.
+  // GitHub search drops "$", so query the project name and repo slug instead of the cashtag.
   const queries = [
-    'clawdbotatg in:name,description,readme -user:clawdbotatg',
-    '"larv.ai" in:readme,description -user:clawdbotatg',
-    'clawdviction in:name,description,readme -user:clawdbotatg',
+    '"Matrioshka Brain" in:name,description,readme -user:metavert-io',
+    'matrioshka-brain in:name,description,readme -user:metavert-io',
+    'MatrioshkaX in:name,description,readme -user:metavert-io',
   ]
   const out: ClawdMention[] = []
   for (const q of queries) {
@@ -216,7 +215,7 @@ async function collectGitHub(): Promise<ClawdMention[]> {
         id: `github:${r.full_name.toLowerCase()}`,
         source: 'github',
         author: r.owner?.login ?? r.full_name.split('/')[0],
-        text: clip(r.description || 'No description. The repo mentions clawdbotatg, larv.ai, or clawdviction.'),
+        text: clip(r.description || 'No description. The repo mentions Matrioshka Brain, matrioshka-brain, or MatrioshkaX.'),
         url: r.html_url,
         at: new Date(r.created_at).toISOString(),
         context: r.full_name,

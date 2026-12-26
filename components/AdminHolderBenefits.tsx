@@ -1,6 +1,6 @@
 'use client'
 
-// Admin → Holder Benefits. Loads curated highlights + the daily clawdbotatg GitHub scan,
+// Admin → Holder Benefits. Loads curated highlights + the daily two-repo GitHub scan,
 // with a manual "Rescan GitHub" for when a new repo ships.
 import { useCallback, useEffect, useState } from 'react'
 import HolderBenefitsTimeline from './HolderBenefitsTimeline'
@@ -25,7 +25,7 @@ export default function AdminHolderBenefits({ password }: { password: string }) 
   const load = useCallback(
     async (rescan: boolean) => {
       setLoading(true)
-      setStatus(rescan ? 'Scanning clawdbotatg repos…' : null)
+      setStatus(rescan ? 'Scanning the two tracked repos…' : null)
       try {
         const res = await fetch('/api/admin', {
           method: 'POST',
@@ -42,7 +42,7 @@ export default function AdminHolderBenefits({ password }: { password: string }) 
         setScannedCount(data.scannedCount ?? 0)
         if (data.scan) {
           setStatus(
-            `Scanned ${data.scan.listed} repos, re-read ${data.scan.readmesFetched} READMEs, ${data.scan.matched} with a CLAWD/CV mechanic.` +
+            `Scanned ${data.scan.listed} repos, re-read ${data.scan.readmesFetched} READMEs, ${data.scan.matched} with a holder feature.` +
               (data.scan.complete ? '' : ' Ran out of time — press Rescan again to finish.'),
           )
         }
@@ -66,10 +66,9 @@ export default function AdminHolderBenefits({ password }: { password: string }) 
         <div>
           <h2 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '6px' }}>Holder Benefits</h2>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', maxWidth: '560px', lineHeight: 1.5 }}>
-            Every clawdbotatg GitHub repo with a concrete $CLAWD or CV mechanic (burns, locks and staking, CV spending,
-            holder gates, CLAWD payments), dated by when the repo was created. Highlights are hand-written with real
-            stats; the rest come from a daily scan of each repo&apos;s description and README. A repo existing doesn&apos;t
-            prove the app is live or used.
+            Holder staking, voting, and research questions from the community site, plus a daily scan of the two
+            tracked repos. This Build Report does not score burns or staking yield. A repo existing doesn&apos;t
+            prove a feature is live or used.
           </p>
           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px' }}>
             {scannedCount > 0 ? `${scannedCount} repos scanned` : 'Not scanned yet'}

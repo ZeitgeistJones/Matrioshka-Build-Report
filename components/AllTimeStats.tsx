@@ -3,8 +3,6 @@
 import { useState } from 'react'
 import { pctChange, periodKeyLabel, type Period } from '@/lib/grades'
 import type { EcosystemPulse } from '@/lib/ecosystemPulse'
-import GateBlur from '@/components/wallet/GateBlur'
-import { useClawdAccess } from '@/components/wallet/ClawdAccessContext'
 import { useGradePeriod } from '@/components/GradePeriodContext'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { MIN_TAP } from '@/lib/responsive'
@@ -182,7 +180,7 @@ function StatCard({ label, value, sub, trend, tooltip, gated, isMobile }: StatCa
           </button>
         )}
       </div>
-      {gated ? <GateBlur locked>{valueContent}</GateBlur> : valueContent}
+      {valueContent}
       {tooltip && show && (
         <div style={{
           position: 'absolute',
@@ -207,10 +205,9 @@ function StatCard({ label, value, sub, trend, tooltip, gated, isMobile }: StatCa
 }
 
 export default function AllTimeStats(props: Props) {
-  const { unlocked } = useClawdAccess()
   const { period } = useGradePeriod()
   const isMobile = useIsMobile()
-  const gated = !unlocked
+  const gated = false
 
   const pulse = pulseForPeriod(period, props.pulse24, props.pulse7, props.pulse30, props.pulse60)
   const window = windowMetrics(period, props)
@@ -246,7 +243,7 @@ export default function AllTimeStats(props: Props) {
           label="Total repos"
           value={props.totalRepos.toString()}
           sub="all public on GitHub"
-          tooltip="Total number of public repositories on the clawdbotatg GitHub account."
+          tooltip="The two tracked repos: matrioshka-brain and murmuration."
         />
         <StatCard
           isMobile={isMobile}

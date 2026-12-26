@@ -40,7 +40,7 @@ export const OUTSIDE_DESK_TAG = '— STAY IN IT —'
 
 /** One-line deck under The Daily Loop masthead. */
 export const OUTSIDE_DESK_DECK =
-  'Unofficial overnight shipping notes for tracked AI agent projects outside clawdbotatg — not CLAWD’s homepage Yesterday’s Build.'
+  'Unofficial overnight shipping notes for tracked AI agent projects outside Matrioshka Brain — not this site’s homepage Yesterday’s Build.'
 
 /** Max commits fed into each Daily Loop writeup (newest first). */
 export const EXTERNAL_BRIEF_MAX_COMMITS = 40
@@ -354,7 +354,7 @@ export function isPublishableExternalBrief(
 }
 
 function digestRedisKey(account: ExternalBriefAccount, dateKey: string): string {
-  return `build-report:${account.redisSlug}-digest:${dateKey}`
+  return `matrioshka-build-report:${account.redisSlug}-digest:${dateKey}`
 }
 
 function formatActivityForPrompt(
@@ -543,7 +543,7 @@ BASE / COINBASE RULES (mandatory):
     ? `Tracked repo(s) only: ${account.focusRepos.map(r => `${account.owner}/${r}`).join(', ')} — do not invent activity from other repos in this org.`
     : `Owner scan: up to ~40 recently pushed public repos under github.com/${account.owner}.`
 
-  const prompt = `You write The Daily Loop for The Build Report — a short shipping summary for a tracked GitHub project that is NOT clawdbotatg / CLAWD.
+  const prompt = `You write The Daily Loop for The Build Report — a short shipping summary for a tracked GitHub project that is NOT one of the two Matrioshka Brain repos.
 
 Project label: ${account.label}
 Account: github.com/${account.owner}
@@ -557,8 +557,8 @@ ${baseRules}
 
 AUDIENCE (mandatory):
 - Readers follow THIS project’s overnight shipping. This is not the CLAWD homepage Yesterday’s Build or The Needle.
-- Do NOT write for $CLAWD holders. Do NOT judge whether work “moves the needle for holders,” “matters to holders,” or helps CLAWD burns/locks/grades.
-- Ban these framings and close cousins: move the needle, holders care, holder value, holder-facing, CLAWD, burn grades, supply lock, Shipping leverage, Builder standards, The Needle, Build Report scores.
+- Do NOT write for $MATRIOSHKA holders. Do NOT judge whether work “moves the needle for holders,” “matters to holders,” or helps token burns/locks/grades.
+- Ban these framings and close cousins: move the needle, holders care, holder value, holder-facing, MATRIOSHKA, burn grades, supply lock, Public leverage, Evidence standards, The Needle, Build Report scores.
 - If a ticker is listed above, keep any token talk about THAT project only — never CLAWD.
 - leadPolicy.audienceRelevance = relevance to this project’s users/builders/readers — NOT CLAWD holders.
 

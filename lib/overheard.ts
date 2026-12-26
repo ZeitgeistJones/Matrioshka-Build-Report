@@ -7,7 +7,7 @@ import {
 import { rewriteOverheardWriteupNormie } from '@/lib/overheardWriteup'
 import { REPOS } from '@/lib/scores'
 
-const OVERHEARD_DIGEST_KEY_PREFIX = 'build-report:overheard-digest:'
+const OVERHEARD_DIGEST_KEY_PREFIX = 'matrioshka-build-report:overheard-digest:'
 const OVERHEARD_TTL_SEC = 72 * 3600
 const EASTERN_TZ = 'America/New_York'
 

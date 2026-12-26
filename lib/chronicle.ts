@@ -1,8 +1,8 @@
 import { generateText, hasLlmApiKey } from '@/lib/llm'
 import { getRedis } from '@/lib/redis'
 
-const CHRONICLE_REPO = 'clawdbotatg/clawd-chronicle'
-const SUMMARY_KEY_PREFIX = 'build-report:chronicle-summary:'
+const CHRONICLE_REPO = 'metavert-io/matrioshka-brain'
+const SUMMARY_KEY_PREFIX = 'matrioshka-build-report:chronicle-summary:'
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN
 
 export interface ChronicleCommit {
@@ -103,7 +103,7 @@ async function fetchChronicleCommits(): Promise<ChronicleCommit[]> {
 async function generateChronicleSummary(latest: ChronicleCommit, diff: string): Promise<string | null> {
   if (!hasLlmApiKey() || !diff.trim()) return null
 
-  const prompt = `The clawdbotatg Chronicle is a living document tracking what the builder is working on.
+  const prompt = `The Matrioshka Brain GitHub repo is the living public record of what the builder is shipping.
 
 Most recent commit: ${latest.message}
 

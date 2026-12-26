@@ -615,7 +615,7 @@ export default function ExternalBriefsNewspaper({
         </>
       )}
 
-      <div className="ext-paper-banner">Scored and sourced daily · the-build-report.vercel.app</div>
+      <div className="ext-paper-banner">Scored and sourced daily · matrioshka-build-report.vercel.app</div>
 
       <p className="ext-paper-disclaimer">{EXTERNAL_BRIEFS_SUPER_DISCLAIMER}</p>
     </section>

@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   const rate = await getEthUsdRateCached()
   let updatedAt: string | null = null
   try {
-    updatedAt = await getRedis().get<string>('build-report:eth-usd:updatedAt')
+    updatedAt = await getRedis().get<string>('matrioshka-build-report:eth-usd:updatedAt')
   } catch {
     // ignore
   }

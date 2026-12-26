@@ -6,7 +6,7 @@ export default function ChronicleSection({ chronicle }: { chronicle: ChronicleBa
   return (
     <section id="chronicle" style={{ marginBottom: '28px' }}>
       <h3 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>
-        Latest Chronicle update
+        Latest brain repo update
       </h3>
       <div
         style={{
@@ -28,12 +28,12 @@ export default function ChronicleSection({ chronicle }: { chronicle: ChronicleBa
           }}
         >
           <a
-            href="https://github.com/clawdbotatg/clawd-chronicle"
+            href="https://github.com/metavert-io/matrioshka-brain"
             target="_blank"
             rel="noopener noreferrer"
             style={{ color: 'var(--text-muted)', textDecoration: 'none' }}
           >
-            Latest Chronicle update
+            Latest brain repo update
           </a>
           {chronicle?.lastUpdated && (
             <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0, marginLeft: '8px' }}>

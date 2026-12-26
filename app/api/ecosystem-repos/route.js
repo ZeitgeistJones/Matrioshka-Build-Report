@@ -1,5 +1,5 @@
 // app/api/ecosystem-repos/route.js
-// Fetches all clawdbotatg repos, filters, categorizes, caches 1hr on Vercel
+// Fetches the two tracked Matrioshka repos, filters, categorizes, caches 1hr on Vercel
 //
 // Commit activity for star sizing comes from the homepage's Redis snapshot
 // (read-only — getGitHubStatsForDisplay never triggers a scan). ZERO extra
@@ -176,26 +176,22 @@ function categorize(name, description, language) {
 }
 
 async function fetchAllRepos() {
+  const slugs = ["matrioshka-brain", "murmuration"];
   const allRepos = [];
-  let page = 1;
 
-  while (true) {
+  for (const slug of slugs) {
     const res = await fetch(
-      `https://api.github.com/users/clawdbotatg/repos?per_page=100&page=${page}&sort=updated`,
+      `https://api.github.com/repos/metavert-io/${slug}`,
       { headers: GITHUB_HEADERS, next: { revalidate: 3600 } }
     );
 
     if (!res.ok) {
-      console.error(`GitHub API error: ${res.status} on page ${page}`);
-      break;
+      console.error(`GitHub API error: ${res.status} on ${slug}`);
+      continue;
     }
 
     const data = await res.json();
-    if (!Array.isArray(data) || data.length === 0) break;
-
-    allRepos.push(...data);
-    if (data.length < 100) break;
-    page++;
+    if (data?.name) allRepos.push(data);
   }
 
   return allRepos;

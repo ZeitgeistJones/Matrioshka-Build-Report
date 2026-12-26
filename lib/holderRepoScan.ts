@@ -1,7 +1,6 @@
 /**
- * Holder-benefit repo scan — finds every clawdbotatg GitHub repo with a concrete $CLAWD or CV
- * mechanic (burn, lock/stake, CV spend, holder gate, CLAWD payment) by reading its description
- * and README. No LLM: keyword rules pick the clearest mechanic line, so it's free to run daily.
+ * Holder-feature repo scan — reads the two tracked Matrioshka repos for staking, voting,
+ * research questions, or holder access by reading description and README. No LLM.
  *
  * Server only (Redis). The admin Holder Benefits section merges these with the curated
  * highlights in lib/holderBenefits.ts.
@@ -9,8 +8,8 @@
 import { getRedis } from '@/lib/redis'
 import type { HolderBenefit, HolderBenefitKind } from '@/lib/holderBenefits'
 
-const GITHUB_ORG = 'clawdbotatg'
-const SCAN_KEY = 'build-report:holder-benefits:repo-scan'
+const GITHUB_ORG = 'metavert-io'
+const SCAN_KEY = 'matrioshka-build-report:holder-benefits:repo-scan'
 const README_FILES = ['README.md', 'readme.md', 'Readme.md']
 const FETCH_CONCURRENCY = 10
 
@@ -53,24 +52,20 @@ interface GithubRepoListItem {
 
 // ── Classification ──────────────────────────────────────────────────────────────
 
-/** The CLAWD token itself (case-sensitive so "clawd" the mascot/repo prefix doesn't count). */
-const CLAWD_TOKEN_RE = /\$CLAWD\b|\$clawd\b|\bCLAWD\b|`clawd`/
-/** "CV" stays case-sensitive and needs a token verb nearby — computer-vision "CV" is common in READMEs. */
+/** The community token cashtag / project name. */
+const CLAWD_TOKEN_RE = /\$MATRIOSHKA\b|\$matrioshka\b|\bMATRIOSHKA\b|Matrioshka Brain/i
 const CV_RE = {
   test: (s: string): boolean =>
-    /clawdviction|larv\.ai/i.test(s) ||
-    /\bconviction\b(?=[^.]*\b(CV|stak|governance|points|CLAWD))|\bConviction \(CV\)/i.test(s) ||
-    /\bCV\b(?=[^.]*\b(spend|spent|burn|balance|token|stak|earn|gat|pay|cost|premium))/.test(s) ||
-    /\b([Ss]pend|[Bb]urn|[Pp]ay|[Ee]arn|[Cc]osts?|in)\s+(\d[\d,]*\s+)?CV\b/.test(s),
+    /\b(vote|voting|research question|weighted voting)\b/i.test(s),
 }
 const KIND_RULES: Array<{ kind: HolderBenefitKind; re: { test(s: string): boolean }; needsClawd: boolean }> = [
   { kind: 'cv', re: CV_RE, needsClawd: false },
   { kind: 'burn', re: /\bburn|0xdead|dead address|zero address|deflationary|incinerat/i, needsClawd: true },
   { kind: 'lock', re: /\b(lock|vest|stak(e|es|ed|ing))\b/i, needsClawd: true },
-  { kind: 'access', re: /\bgat(e|ed|ing)\b|holders? only|free mints?|must hold|requires? .*\bhold/i, needsClawd: true },
+  { kind: 'access', re: /\bgat(e|ed|ing)\b|holders? only|must hold|requires? .*\bhold/i, needsClawd: true },
   {
     kind: 'utility',
-    re: /\b(pay|pays|paid|payment|bet|bets|wager|buy|buys|spend|mint fee|priced in|tip|tips|fee|escrow|settled in|powered by|fuel)\b/i,
+    re: /\b(pay|pays|paid|payment|stake|vote|badge)\b/i,
     needsClawd: true,
   },
 ]
@@ -131,28 +126,26 @@ export function classifyHolderMechanic(
 // ── GitHub fetch ────────────────────────────────────────────────────────────────
 
 async function listOrgRepos(): Promise<GithubRepoListItem[]> {
-  const headers: Record<string, string> = { Accept: 'application/vnd.github.v3+json', 'User-Agent': 'build-report' }
+  const headers: Record<string, string> = { Accept: 'application/vnd.github.v3+json', 'User-Agent': 'matrioshka-build-report' }
   const token = process.env.GITHUB_TOKEN?.trim()
   if (token) headers.Authorization = `Bearer ${token}`
 
   const out: GithubRepoListItem[] = []
-  for (let page = 1; page <= 20; page++) {
-    let res = await fetch(`https://api.github.com/users/${GITHUB_ORG}/repos?per_page=100&page=${page}&sort=created`, {
+  for (const slug of ['matrioshka-brain', 'murmuration']) {
+    let res = await fetch(`https://api.github.com/repos/${GITHUB_ORG}/${slug}`, {
       headers,
       cache: 'no-store',
     })
     if (res.status === 401 && headers.Authorization) {
-      delete headers.Authorization
-      res = await fetch(`https://api.github.com/users/${GITHUB_ORG}/repos?per_page=100&page=${page}&sort=created`, {
-        headers,
+      const { Authorization: _drop, ...anon } = headers
+      res = await fetch(`https://api.github.com/repos/${GITHUB_ORG}/${slug}`, {
+        headers: anon,
         cache: 'no-store',
       })
     }
-    if (!res.ok) throw new Error(`GitHub repo list failed (${res.status}) on page ${page}`)
-    const batch: unknown = await res.json()
-    if (!Array.isArray(batch) || batch.length === 0) break
-    out.push(...(batch as GithubRepoListItem[]))
-    if (batch.length < 100) break
+    if (!res.ok) throw new Error(`GitHub repo fetch failed (${res.status}) for ${slug}`)
+    const repo = (await res.json()) as GithubRepoListItem
+    if (repo?.name) out.push(repo)
   }
   return out
 }

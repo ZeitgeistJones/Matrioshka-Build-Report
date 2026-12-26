@@ -136,7 +136,7 @@ export default function UtilityLedger({
           {filtered.map(row => (
             <a
               key={row.slug}
-              href={`https://github.com/clawdbotatg/${row.slug}`}
+              href={`https://github.com/metavert-io/${row.slug}`}
               target="_blank"
               rel="noopener noreferrer"
               style={{

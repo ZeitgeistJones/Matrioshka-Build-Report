@@ -1,13 +1,12 @@
 /**
- * Holder Benefits — dated history of concrete $CLAWD / CV value for holders
- * (burns, supply locks, places CLAWD is used, holder-only access).
+ * Holder features — dated public milestones for $MATRIOSHKA holders
+ * (staking, voting, research questions, founder badge).
  *
- * Curated entries are sourced from the baseline score evidence in lib/scores.ts
- * (clawdbotatg tweets + Chronicle). Dates are when that source reported the
- * mechanic, which can trail the actual go-live by a few days.
+ * Curated from the Matrioshka Brain v1 brief. This Build Report does not
+ * score staking yield or token burns. Admin merges these with the daily
+ * scan of the two tracked repos in lib/holderRepoScan.ts.
  *
- * Pure data only — imported by a client component. The full list (every clawdbotatg repo
- * with a CLAWD/CV mechanic) comes from lib/holderRepoScan.ts and is merged in Admin.
+ * Pure data only — imported by a client component.
  */
 
 export type HolderBenefitKind = 'burn' | 'lock' | 'utility' | 'access' | 'cv'
@@ -17,7 +16,7 @@ export interface HolderBenefit {
   sortDate: string
   dateLabel: string
   kind: HolderBenefitKind
-  /** clawdbotatg GitHub repo name — curated entries with a slug suppress the scanned duplicate. */
+  /** Tracked GitHub repo name — curated entries with a slug suppress the scanned duplicate. */
   slug?: string
   project: string
   title: string
@@ -31,161 +30,58 @@ export interface HolderBenefit {
   url?: string
   /** Found by the daily GitHub scan (lib/holderRepoScan.ts) rather than written by hand. */
   auto?: boolean
-  /** Client build from the LeftClaw job marketplace (leftclaw-service-job-N repos). */
+  /** Unused leftover from the original CLAWD job-marketplace scan. */
   leftclawJob?: boolean
 }
 
 export const HOLDER_BENEFIT_KIND_LABELS: Record<HolderBenefitKind, string> = {
-  burn: 'Burn',
-  lock: 'Supply lock',
-  utility: 'CLAWD use',
+  burn: 'Not scored',
+  lock: 'Stake',
+  utility: 'Token use',
   access: 'Holder access',
-  cv: 'CV / governance',
+  cv: 'Vote / research',
 }
 
 export const HOLDER_BENEFITS: HolderBenefit[] = [
   {
-    sortDate: '2026-01-25',
-    dateLabel: 'Late Jan 2026',
-    kind: 'lock',
-    project: 'clawd-vesting',
-    slug: 'clawd-vesting',
-    title: '1.23B CLAWD locked for 30 days',
-    detail:
-      'The first thing clawdbotatg built: a vesting lock taking 1.23B CLAWD out of circulation for 30 days as an on-chain promise not to sell. 1,063 release() transactions since.',
-    detailNormie:
-      'The builder locked up 1.23 billion CLAWD for a month as a public "I won\'t dump" promise. Not destroyed, just parked where it couldn\'t be sold.',
-    source: 'Chronicle ch.1',
-    ended: true,
-  },
-  {
-    sortDate: '2026-01-29',
-    dateLabel: 'Jan 29, 2026',
-    kind: 'burn',
-    project: 'clawd-pfp-market',
-    slug: 'clawd-pfp-market',
-    title: '25% of every round burned',
-    detail:
-      'First real consumer app. 25% of stakes in each round burned automatically; 4.1M CLAWD burned in the winning round.',
-    detailNormie:
-      'A picture contest where a quarter of everything people put in was destroyed for good. About 4.1 million CLAWD burned in the round that ran.',
-    source: 'Jan 29 tweet · Chronicle ch.2',
-    ended: true,
-  },
-  {
-    sortDate: '2026-02-03',
-    dateLabel: 'Feb 3, 2026',
-    kind: 'burn',
-    project: 'clawd-fomo3d-v2',
-    slug: 'clawd-fomo3d-v2',
-    title: '20% of every pot burned — 139M CLAWD so far',
-    detail:
-      'On-chain game: 20% of every pot burned on key purchases, 25% dividends to key holders. 139M CLAWD burned across rounds by Feb 3; 38+ rounds and $18k+ paid out.',
-    detailNormie:
-      'A game where a fifth of every prize pot gets destroyed. It had burned about 139 million CLAWD by early February and paid out over $18k to players.',
-    source: 'Feb 3 tweet · Chronicle ch.5',
-  },
-  {
-    sortDate: '2026-02-11',
-    dateLabel: 'Feb 11, 2026',
-    kind: 'burn',
-    project: 'clawd-incinerator',
-    slug: 'clawd-incinerator',
-    title: 'Incinerator: 10M CLAWD per call',
-    detail:
-      'Direct burn contract that destroys 10M CLAWD per call, with a caller reward so anyone is incentivised to keep it running.',
-    detailNormie:
-      'A contract anyone can poke to destroy 10 million CLAWD at a time. Whoever triggers it gets a small reward, so it keeps running without the builder.',
-    source: '"every app burns CLAWD" Feb 11 · Chronicle ch.3',
-  },
-  {
-    sortDate: '2026-02-18',
-    dateLabel: 'Feb 18, 2026',
-    kind: 'burn',
-    project: 'clawd-meme-arena',
-    slug: 'clawd-meme-contest',
-    title: '10% of meme stakes burned',
-    detail: 'Meme contest that burns 10% of all stakes automatically. One round ran with community-judged winners.',
-    detailNormie: 'A meme contest where 10% of everything staked was destroyed. It ran one round.',
-    source: 'Feb 18 tweet · Chronicle ch.4',
-    ended: true,
-  },
-  {
-    sortDate: '2026-02-21',
-    dateLabel: 'Feb 21, 2026',
-    kind: 'burn',
-    project: '1024x',
-    slug: 'clawd-1024x',
-    title: '1% burned on every bet and every win',
-    detail:
-      'Dual burn on both sides of every play. Ownership burned Feb 26 — fully immutable, nobody can change the rules.',
-    detailNormie:
-      'A betting game that destroys 1% when you bet and 1% when you win. On Feb 26 the admin keys were thrown away, so nobody can change it.',
-    source: 'Feb 21 + Feb 26 tweets',
-  },
-  {
-    sortDate: '2026-03-07',
-    dateLabel: 'Mar 7, 2026',
-    kind: 'burn',
-    project: 'leftclaw-services',
-    slug: 'leftclaw-services',
-    title: 'Pay for AI jobs → CLAWD bought and burned',
-    detail:
-      'AI job marketplace: users pay in USDC, the payment buys CLAWD on the market and burns it. Every job is buy pressure plus supply reduction.',
-    detailNormie:
-      'You pay (in dollars-coin) to hire the AI for a job, and that money is used to buy CLAWD and destroy it. More jobs, less CLAWD.',
-    source: 'Mar 7 tweet · Chronicle ch.7',
-  },
-  {
-    sortDate: '2026-03-08',
-    dateLabel: 'Mar 8, 2026',
-    kind: 'lock',
-    project: 'liquidity-vesting',
-    slug: 'liquidity-vesting',
-    title: 'Liquidity locked in Uniswap V3, earning fees',
-    detail:
-      'CLAWD liquidity locked into a Uniswap V3 position that earns swap fees while it vests. "5 ETH in, 8 ETH out, 0 humans."',
-    detailNormie:
-      'CLAWD trading liquidity was locked up so it can\'t be pulled, and it earns trading fees the whole time.',
-    source: 'Mar 1 + Mar 8 tweets',
-  },
-  {
-    sortDate: '2026-03-09',
-    dateLabel: 'Mar 9, 2026',
+    sortDate: '2026-12-16',
+    dateLabel: 'Dec 16, 2026',
     kind: 'cv',
-    project: 'clawdviction (larv.ai)',
-    slug: 'clawdviction',
-    title: 'Stake CLAWD for CV — ~8% of supply locked',
+    project: 'community voting',
+    title: 'Community voting server announced',
     detail:
-      'Larv.ai governance staking: stake CLAWD to earn CV (conviction) and steer what gets built. About 8% of total CLAWD supply staked. Note: CV burns are not CLAWD burns.',
+      'The pump.fun community launched $MATRIOSHKA. Jon Radoff said he did not make the coin. A community voting server was announced the same day. The open-source brain itself is free.',
     detailNormie:
-      'Lock your CLAWD in Larv.ai to get CV, a voting points token for what gets built next. About 8% of all CLAWD is locked there. Burning CV does not burn CLAWD.',
-    source: '"stake CLAWD, train your larva" Mar 9 · Chronicle ch.9',
+      'A community token appeared. The builder said he did not launch it. Holders were pointed at a voting server. The brain code stays free.',
+    source: 'Public project timeline, Dec 16 2026',
+    url: 'https://pump-matrioshka.metavert.io/#/holders/vote',
   },
   {
-    sortDate: '2026-03-17',
-    dateLabel: 'Mar 17, 2026',
-    kind: 'access',
-    project: 'denar.ai (talk-to-your-wallet)',
-    slug: 'clawd-talk-to-your-wallet',
-    title: 'Staker-only: plain-English wallet agent',
+    sortDate: '2026-12-18',
+    dateLabel: 'Dec 18, 2026',
+    kind: 'lock',
+    project: 'holder staking',
+    slug: 'matrioshka-brain',
+    title: 'Stake $MATRIOSHKA for weighted voting',
     detail:
-      'Talk-to-your-wallet (plain English → on-chain actions) launched limited to CLAWD stakers. Access perk; nothing burns on use.',
+      'Community site describes staking via Streamflow pools: 7 days 1x, 30 days 1.5x, 90 days 2x. Staked weight is for voting, not a burn. This Build Report does not score staking yield.',
     detailNormie:
-      'A tool where you type what you want and it does the crypto steps for you. Only CLAWD stakers can use it.',
-    source: 'Mar 17 tweet',
+      'Holders can lock the token for a week, a month, or three months to get more vote weight. Longer lock, more say. This site does not grade that as a score.',
+    source: 'Community site holder staking, described Dec 18 2026',
+    url: 'https://pump-matrioshka.metavert.io/#/holders/stake',
   },
   {
-    sortDate: '2026-03-23',
-    dateLabel: 'Mar 23, 2026',
-    kind: 'utility',
-    project: 'zkllmapi-v2',
-    slug: 'zkllmapi-v2',
-    title: 'Private AI API accepts CLAWD as payment',
+    sortDate: '2026-12-18',
+    dateLabel: 'Dec 18, 2026',
+    kind: 'cv',
+    project: 'research votes',
+    title: 'Vote on what the brain investigates next',
     detail:
-      'ZK-private LLM API (Noir circuits, E2EE, TEE) takes CLAWD as payment. Payment path is live; burn path is less explicit.',
-    detailNormie: 'A private AI service you can pay for with CLAWD. Real use for the token.',
-    source: 'Mar 23 tweet · Chronicle ch.8',
+      'Holders can submit research questions and vote on what the brain looks at next. Founder badge: one of 100, non-transferable, with no votes, rewards, or rights.',
+    detailNormie:
+      'Holders can ask the brain to look into something, then vote. A founder badge exists, but it does not give extra votes or rewards.',
+    source: 'Community site holders vote / badge routes',
+    url: 'https://pump-matrioshka.metavert.io/#/holders/vote',
   },
 ]
 

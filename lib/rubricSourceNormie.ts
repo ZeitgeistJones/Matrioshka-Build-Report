@@ -182,7 +182,7 @@ export async function attachRubricSourceNormies(
       )
       .join('\n')
 
-    const prompt = `You rewrite scorecard "why this score" notes for $CLAWD token holders who are not developers.
+    const prompt = `You rewrite scorecard "why this score" notes for readers following Matrioshka Brain who are not developers.
 
 ${normieVoiceGuidance('rubricSource')}
 

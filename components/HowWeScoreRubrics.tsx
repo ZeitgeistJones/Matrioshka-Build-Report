@@ -11,11 +11,11 @@ export default function HowWeScoreRubrics() {
         Score rubrics
       </h3>
       <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: 1.5 }}>
-        Repo Grades — each card shows Builder standards plus either Holder economics or Shipping leverage (by repo type). Expand each row for definitions and observable signal examples.
+        Repo Grades — each card shows Evidence standards plus either Brain quality or Public leverage (by repo type). Expand each row for definitions and observable signal examples.
       </p>
       <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: 1.5 }}>
         <strong style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>Score floors:</strong>{' '}
-        A small set of critical-path repos (see role badges on repo cards) have display grades floored at C- (70) while functioning as designed — the floor and the repo list are fixed in code, not AI-inferred.
+        The two tracked repos have locked tags (brain / product). Display floors are off for v1 — grades follow the rubric.
       </p>
 
       <div

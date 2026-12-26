@@ -15,10 +15,10 @@ import {
   type CommunityContextHighlight,
 } from '@/lib/communityContextTypes'
 
-const SUBMISSION_KEY = 'build-report:ctx:submission:'
-const BY_REPO_KEY = 'build-report:ctx:by-repo:'
-const VOTES_KEY = 'build-report:ctx:votes:'
-const REPOS_INDEX_KEY = 'build-report:ctx:repos'
+const SUBMISSION_KEY = 'matrioshka-build-report:ctx:submission:'
+const BY_REPO_KEY = 'matrioshka-build-report:ctx:by-repo:'
+const VOTES_KEY = 'matrioshka-build-report:ctx:votes:'
+const REPOS_INDEX_KEY = 'matrioshka-build-report:ctx:repos'
 
 function submissionKey(id: string) {
   return `${SUBMISSION_KEY}${id}`
@@ -38,9 +38,9 @@ function maxIsoTimestamp(...values: (string | null | undefined)[]): string {
   return values.filter((v): v is string => Boolean(v)).sort().reverse()[0] ?? ''
 }
 
-/** Dark-launch flag: the whole feature is off unless explicitly enabled. */
+/** v1: community context required a wallet burn. Keep the site readable without a wallet. */
 export function isCommunityContextEnabled(): boolean {
-  return process.env.COMMUNITY_CONTEXT_ENABLED === 'true'
+  return false
 }
 
 /** Grade snapshot used as the "before" reference on a submission. */

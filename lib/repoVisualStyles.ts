@@ -42,16 +42,13 @@ export function warningBadgeStyle(): CSSProperties {
 }
 
 export const TAG_LABELS: Record<Tag, string> = {
-  direct: 'direct',
-  'supply-lock': 'supply lock',
-  indirect: 'indirect',
-  infrastructure: 'infrastructure',
-  theoretical: 'theoretical',
+  brain: 'brain',
+  product: 'product',
 }
 
 export const COLLECTION_LABELS: Record<RepoCollectionId, string> = {
-  'cv-related': 'CV',
-  'clawd-gated': 'CLAWD gate',
+  'cv-related': 'Holder stake',
+  'clawd-gated': 'Holder vote',
 }
 
 export const LIFECYCLE_DISPLAY: Record<RepoLifecycle, string> = {

@@ -3,8 +3,9 @@ import { shouldSkipRepo } from './repoFilters'
 import { getTrackableForceIncludeSet } from './repoCollections'
 import { setLastGithubScanAt } from './githubScan'
 import { COMMIT_CAP } from './commitsSinceScore'
+import { GITHUB_OWNER, TRACKED_REPO_SLUGS } from './project'
 
-const GITHUB_ORG = 'clawdbotatg'
+const GITHUB_ORG = GITHUB_OWNER
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN
 
 const PRIORITY_SLUGS = Array.from(new Set(REPOS.map(r => r.githubSlug)))
@@ -397,25 +398,7 @@ function capActiveDays(uniqueDayCount: number, periodDays: number): number {
 }
 
 // Slugs used only for scoring card activity lookups
-export const SCORED_SLUGS = [
-  'leftclaw-services',
-  'clawd-incinerator',
-  'clawd-fomo3d-v2',
-  'clawd-pfp-market',
-  '1024x',
-  'clawdviction',
-  'clawd-vesting',
-  'liquidity-vesting',
-  'clawd-meme-arena',
-  'zkllmapi-v2',
-  'clawd-talk-to-your-wallet',
-  'ethskills',
-  'dead-simple-agent',
-  'clawd-containers',
-  'clawd-token-hub',
-  'sponsor-clawdbotatg-eth',
-  'yet-another-builder-agent',
-]
+export const SCORED_SLUGS = ['matrioshka-brain', 'murmuration']
 
 function selectReposForActivityScan(
   repos: any[],
@@ -564,15 +547,15 @@ export async function getGitHubStats(options?: { fresh?: boolean }): Promise<Git
   const since60 = new Date(Date.now() - 60 * 86400000).toISOString()
   const fresh = options?.fresh ?? false
 
-  let repos: any[] = []
-  let page = 1
-
-  while (true) {
-    const batch = await ghFetch(`/users/${GITHUB_ORG}/repos?per_page=100&page=${page}&sort=pushed`, { fresh })
-    if (!batch.length) break
-    repos = repos.concat(batch)
-    if (batch.length < 100) break
-    page++
+  const repos: any[] = []
+  for (const slug of TRACKED_REPO_SLUGS) {
+    try {
+      const repo = await ghFetch(`/repos/${GITHUB_ORG}/${slug}`, { fresh })
+      if (repo?.name) repos.push(repo)
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message === 'rate_limited') throw err
+      console.error(`[github] tracked repo fetch failed for ${slug}:`, err)
+    }
   }
 
   const totalRepos = repos.length
@@ -976,28 +959,22 @@ export type TrackableRepoPush = {
 export async function fetchTrackableRepoPushes(): Promise<Map<string, TrackableRepoPush>> {
   const forceInclude = await getTrackableForceIncludeSet()
   const map = new Map<string, TrackableRepoPush>()
-  let page = 1
-
-  while (true) {
-    const batch = await ghFetch(
-      `/users/${GITHUB_ORG}/repos?per_page=100&page=${page}&sort=pushed`,
-      { fresh: true },
-    )
-    if (!Array.isArray(batch) || !batch.length) break
-    for (const repo of batch) {
-      if (!shouldSkipRepo(repo.name, { forceInclude })) {
-        map.set(repo.name, {
-          pushedAt: repo.pushed_at,
-          createdAt: repo.created_at,
-          description: repo.description ?? null,
-          language: repo.language ?? null,
-          archived: Boolean(repo.archived),
-          isFork: Boolean(repo.fork),
-        })
-      }
+  for (const slug of TRACKED_REPO_SLUGS) {
+    try {
+      const repo = await ghFetch(`/repos/${GITHUB_ORG}/${slug}`, { fresh: true })
+      if (!repo?.name || shouldSkipRepo(repo.name, { forceInclude })) continue
+      map.set(repo.name, {
+        pushedAt: repo.pushed_at,
+        createdAt: repo.created_at,
+        description: repo.description ?? null,
+        language: repo.language ?? null,
+        archived: Boolean(repo.archived),
+        isFork: Boolean(repo.fork),
+      })
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message === 'rate_limited') throw err
+      console.error(`[github] trackable push fetch failed for ${slug}:`, err)
     }
-    if (batch.length < 100) break
-    page++
   }
 
   return map

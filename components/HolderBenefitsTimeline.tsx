@@ -1,7 +1,7 @@
 'use client'
 
-// Holder Benefits timeline (Admin) — curated highlights + every clawdbotatg repo the daily
-// GitHub scan found with a $CLAWD / CV mechanic, newest first.
+// Holder Benefits timeline (Admin) — curated highlights + the two tracked repos from the daily
+// GitHub scan, newest first.
 import { useMemo, useState } from 'react'
 import { useNormieMode } from './NormieModeProvider'
 import { HOLDER_BENEFIT_KIND_LABELS, type HolderBenefit, type HolderBenefitKind } from '@/lib/holderBenefits'
@@ -82,7 +82,7 @@ export default function HolderBenefitsTimeline({ benefits }: Props) {
           </button>
         ))}
         <button type="button" onClick={() => setShowJobs(v => !v)} aria-pressed={!showJobs} style={pillStyle(!showJobs)}>
-          {showJobs ? 'Hide LeftClaw jobs' : 'Showing clawdbotatg apps only'}
+          {showJobs ? 'Hide extra scan rows' : 'Showing tracked repos only'}
         </button>
       </div>
       <input
@@ -152,7 +152,7 @@ export default function HolderBenefitsTimeline({ benefits }: Props) {
                 <span>Source: {b.source}</span>
                 {(b.url || b.slug) && (
                   <a
-                    href={b.url ?? `https://github.com/clawdbotatg/${b.slug}`}
+                    href={b.url ?? `https://github.com/metavert-io/${b.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ color: 'var(--text-muted)' }}

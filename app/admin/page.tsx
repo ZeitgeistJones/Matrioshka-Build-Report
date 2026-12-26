@@ -1353,9 +1353,9 @@ export default function AdminPage() {
       <div id="utility" style={{ marginBottom: '32px' }}>
         <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
           <div>
-            <h2 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '6px' }}>CLAWD Utility</h2>
+            <h2 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '6px' }}>Holder features</h2>
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', maxWidth: '520px' }}>
-              Plain-English CLAWD / CV use and last upgrade from public GitHub. Interpretive — not an official CLAWD product list.
+              Plain-English notes on staking, voting, and last upgrade from public GitHub. Interpretive — not an official product list.
             </p>
           </div>
           <button
@@ -1401,7 +1401,7 @@ export default function AdminPage() {
       </div>
       </div>
 
-      {/* Holder Benefits — dated CLAWD / CV mechanics across clawdbotatg repos (moved from public /benefits) */}
+      {/* Holder Benefits — dated CLAWD / CV mechanics across Matrioshka Brain repos (moved from public /benefits) */}
       <div id="admin-benefits" className="admin-jump-target" style={{ marginBottom: '32px' }}>
         <AdminHolderBenefits password={password} />
         <AdminBackToNav />
@@ -2533,7 +2533,7 @@ export default function AdminPage() {
         <div style={{ marginBottom: '16px' }}>
           <h2 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '6px' }}>Filter collections</h2>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', maxWidth: '640px', lineHeight: 1.6 }}>
-            Curated slug lists for homepage filters (CV &amp; gov, CLAWD-gated). Add or remove GitHub slugs — no deploy needed.
+            Curated slug lists for homepage filters (holder features). Add or remove GitHub slugs — no deploy needed.
             Defaults are baked in; removals hide defaults, additions extend the list.
           </p>
         </div>

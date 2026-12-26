@@ -6,10 +6,10 @@ import { LetterBucketDistribution, OverallGradeContext } from './overallGrade'
 import { Period } from './grades'
 
 const SUMMARY_KEYS: Record<Period, string> = {
-  '24h': 'build-report:overall-summary-24h-v2',
-  '30d': 'build-report:overall-summary-v2',
-  '7d': 'build-report:overall-summary-7d-v2',
-  '60d': 'build-report:overall-summary-60d-v2',
+  '24h': 'matrioshka-build-report:overall-summary-24h-v2',
+  '30d': 'matrioshka-build-report:overall-summary-v2',
+  '7d': 'matrioshka-build-report:overall-summary-7d-v2',
+  '60d': 'matrioshka-build-report:overall-summary-60d-v2',
 }
 
 const PERIOD_LABELS: Record<Period, string> = {
@@ -40,7 +40,7 @@ function formatContext(ctx: OverallGradeContext): string {
   const builder = ctx.builder
     ? `Builder activity: ${ctx.builder.letter} (${ctx.builder.pct}%)`
     : 'Builder activity: unavailable (GitHub data missing — weight redistributed)'
-  const integrity = `Builder standards: ${ctx.integrity.letter} (${ctx.integrity.pct}%)`
+  const integrity = `Evidence standards: ${ctx.integrity.letter} (${ctx.integrity.pct}%)`
   const overall = `Overall (${PERIOD_LABELS[ctx.period]} window): ${ctx.overall.letter} (${ctx.overall.pct}%)`
   const reposScored = `Repos scored: ${ctx.overall.reposScored}`
 
@@ -65,21 +65,21 @@ function formatContext(ctx: OverallGradeContext): string {
     integrity,
     `Repos with token mechanic grade: ${ctx.reposWithTokenMechanicGrade}`,
     `Token mechanic grade distribution (${ctx.reposWithTokenMechanicGrade} grades): ${formatDistribution(ctx.tokenMechanicDistribution)}`,
-    `Builder standards grade distribution (${ctx.overall.reposScored} grades): ${formatDistribution(ctx.builderIntegrityDistribution)}`,
+    `Evidence standards grade distribution (${ctx.overall.reposScored} grades): ${formatDistribution(ctx.builderIntegrityDistribution)}`,
     `Dominant tags: ${tags}`,
     `Most active repos (${ctx.period}): ${active || 'none'}`,
     activity,
   ].join('\n')
 }
 
-const SUMMARY_RULES = `Write exactly 2 sentences of plain English. Sound like a knowledgeable $CLAWD holder talking straight — direct and human, not corporate or hype-y.
+const SUMMARY_RULES = `Write exactly 2 sentences of plain English. Sound like a knowledgeable reader following Matrioshka Brain — direct and human, not corporate or hype-y.
 
 Rules:
 - Be accurate about the scores shown. Acknowledge weaknesses honestly.
 - Distribution numbers are grade counts per axis, not repo counts. Never say "X F-graded repos" unless X equals repos scored. If many token mechanic grades are F, say that — do not imply more repos exist than repos scored.
 - Frame the picture in terms of trajectory and context, not a demoralizing snapshot.
-- Avoid stiff phrasing like "foundational layers are expected to surface holder value through downstream consumer applications." Prefer plain talk: "the infrastructure being laid now should pay off when consumer apps with real burn mechanics ship."
-- Heavy infra phase with low token mechanic: say the build work should matter once consumer apps with burns go live — don't dress it up in jargon.
+- Avoid token-burn or staking language. Score the two-speed brain, evidence, paper-first safety, and Murmuration on the read API.
+- If Murmuration is quiet, say so. If the brain repo is quiet, say so. Do not invent shipping.
 - Dormant but stable repos: "stable; core work is done" beats only "low activity."
 - Still be honest — do not invent positive framing that is not warranted by the data.
 - No bullet points, no markdown.`
@@ -87,7 +87,7 @@ Rules:
 async function generateOverallSummary(ctx: OverallGradeContext): Promise<string | null> {
   if (!hasLlmApiKey()) return null
 
-  const prompt = `You are summarizing the overall health of the clawdbotatg GitHub ecosystem for $CLAWD holders.
+  const prompt = `You are summarizing the overall health of the two tracked Matrioshka Brain GitHub repos.
 
 ${formatContext(ctx)}
 

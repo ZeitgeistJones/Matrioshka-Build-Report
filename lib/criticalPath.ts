@@ -4,11 +4,8 @@ import type { Tag } from './scores'
 export const CRITICAL_PATH_FLOOR_PCT = 70
 
 export type CriticalPathRole =
-  | 'critical-shipping-infra'
-  | 'builder-tool'
-  | 'governance'
-  | 'marketplace'
-  | 'supply-integrity'
+  | 'brain-core'
+  | 'read-api-product'
 
 export interface CriticalPathEntry {
   tag: Tag
@@ -18,55 +15,19 @@ export interface CriticalPathEntry {
   roleBadge: string
 }
 
-/** Locked tags — override LLM-inferred tags for critical-path repos. */
+/** Locked tags — override LLM-inferred tags for the two tracked repos. */
 export const CRITICAL_PATH_REPOS: Record<string, CriticalPathEntry> = {
-  'nerve-cord': {
-    tag: 'infrastructure',
-    role: 'critical-shipping-infra',
-    floorAtC: true,
-    roleBadge: 'Critical shipping infra',
+  'matrioshka-brain': {
+    tag: 'brain',
+    role: 'brain-core',
+    floorAtC: false,
+    roleBadge: 'Core brain',
   },
-  'clawd-harness': {
-    tag: 'infrastructure',
-    role: 'critical-shipping-infra',
-    floorAtC: true,
-    roleBadge: 'Critical shipping infra',
-  },
-  'dead-simple-agent': {
-    tag: 'infrastructure',
-    role: 'critical-shipping-infra',
-    floorAtC: true,
-    roleBadge: 'Critical shipping infra',
-  },
-  'clawd-containers': {
-    tag: 'infrastructure',
-    role: 'critical-shipping-infra',
-    floorAtC: true,
-    roleBadge: 'Critical shipping infra',
-  },
-  ethskills: {
-    tag: 'infrastructure',
-    role: 'builder-tool',
-    floorAtC: true,
-    roleBadge: 'Builder tool',
-  },
-  'leftclaw-services': {
-    tag: 'direct',
-    role: 'marketplace',
-    floorAtC: true,
-    roleBadge: 'Marketplace infra',
-  },
-  clawdviction: {
-    tag: 'supply-lock',
-    role: 'governance',
-    floorAtC: true,
-    roleBadge: 'Governance',
-  },
-  'clawd-vesting': {
-    tag: 'supply-lock',
-    role: 'supply-integrity',
-    floorAtC: true,
-    roleBadge: 'Supply lock',
+  murmuration: {
+    tag: 'product',
+    role: 'read-api-product',
+    floorAtC: false,
+    roleBadge: 'Read-API product',
   },
 }
 

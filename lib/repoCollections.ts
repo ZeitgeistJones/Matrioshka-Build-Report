@@ -17,26 +17,21 @@ export const REPO_COLLECTIONS: RepoCollectionDef[] = [
     label: 'CV & governance',
     filterLabel: 'CV & gov',
     tooltip:
-      'Conviction / CV staking and governance surfaces. CV burns are not CLAWD burns — Larv.ai, conclave-style repos.',
-    defaultSlugs: ['clawdviction', 'conclave'],
+      'Community voting and research-question surfaces. This Build Report does not score staking yield.',
+    defaultSlugs: [],
   },
   {
     id: 'clawd-gated',
-    label: 'CLAWD-gated',
-    filterLabel: 'CLAWD-gated',
+    label: 'Holder features',
+    filterLabel: 'Holder features',
     tooltip:
-      'Holder-gated flows — CLAWD balance, stake, or access required (e.g. denar.ai, gasless agent registration, Leftclaw).',
-    defaultSlugs: [
-      'clawd-talk-to-your-wallet',
-      'sponsor-clawdbotatg-eth',
-      'leftclaw-services',
-      'clawd-pfp-market',
-    ],
+      'Holder staking and voting live on the community site. The open-source brain itself is free.',
+    defaultSlugs: [],
   },
 ]
 
-const COLLECTIONS_KEY = 'build-report:repo-collections'
-const FORCE_INCLUDE_KEY = 'build-report:repo-trackable-force-include'
+const COLLECTIONS_KEY = 'matrioshka-build-report:repo-collections'
+const FORCE_INCLUDE_KEY = 'matrioshka-build-report:repo-trackable-force-include'
 
 type CollectionPatch = { added: string[]; removed: string[] }
 type CollectionsStore = Partial<Record<RepoCollectionId, CollectionPatch>>

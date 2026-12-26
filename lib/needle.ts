@@ -18,7 +18,7 @@ import {
 } from '@/lib/buildBrief'
 import { indexArchiveDate, NEEDLE_DATES_INDEX_KEY } from '@/lib/archiveIndex'
 
-const NEEDLE_KEY_PREFIX = 'build-report:needle:'
+const NEEDLE_KEY_PREFIX = 'matrioshka-build-report:needle:'
 const NEEDLE_TTL_SEC = 90 * 24 * 3600
 
 export interface NeedleData {
@@ -52,8 +52,8 @@ function formatMoveLines(qualifying: QualifyingMove[]): string {
     .map(q => {
       const gradeMoved = q.biOld !== q.biNew || q.ecOld !== q.ecNew
       const parts: string[] = []
-      parts.push(`builder standards ${q.biOld} → ${q.biNew}`)
-      parts.push(`holder economics ${q.ecOld ?? '—'} → ${q.ecNew ?? '—'}`)
+      parts.push(`evidence standards ${q.biOld} → ${q.biNew}`)
+      parts.push(`brain quality ${q.ecOld ?? '—'} → ${q.ecNew ?? '—'}`)
       return `${q.name} (overall ${gradeMoved ? 'MOVED' : 'flat'}): ${parts.join(', ')}. Rubric detail: ${q.deltaHeader || 'none'}. Rescore notes: ${q.summary || 'none'}`
     })
     .join('\n\n')
@@ -103,7 +103,7 @@ function buildFallbackNeedle(
         : `, plus ${activity.length - 1} other projects`
   const text =
     `${lead}${rest} shipped overnight. ` +
-    `Holder takeaway: watch whether that work shows up in apps, locks, or shipping leverage — grades refresh on the overnight pass.`
+    `Holder takeaway: watch whether that work shows up in apps, locks, or public leverage — grades refresh on the overnight pass.`
   const textNormie =
     `${lead}${rest} got updates overnight. ` +
     `For holders: look for work that helps apps, burns/locks, or the tools that make shipping those things faster.`
@@ -192,7 +192,7 @@ async function generateNeedleCopy(
 ): Promise<{ text: string; textNormie?: string } | null> {
   if (!hasGeminiApiKey()) return null
 
-  const prompt = `You write a very short daily column called "The Needle" for The Build Report — for $CLAWD token holders.
+  const prompt = `You write a very short daily column called "The Needle" for The Build Report — for people following Matrioshka Brain and $MATRIOSHKA.
 
 Date window: Mountain calendar overnight edition.
 
@@ -205,7 +205,7 @@ ${formatMoveLines(qualifying)}
 Write TWO versions in this exact layout:
 
 STANDARD:
-2-3 sentences. Pick the single most holder-relevant signal — an app/lock/burn path, shipping leverage that multiplies holder-facing work, or a grade move that changes the holder read. Casual, direct. Name specific repos when listed above. Do NOT invent grade moves from commits alone — only cite grade/rubric changes when OVERNIGHT / RESCORE NOTES include them. Do NOT invent missing README/docs unless a rescore note says so.
+2-3 sentences. Pick the single most holder-relevant signal — an app/lock/burn path, public leverage that multiplies brain-repo work, or a grade move that changes the holder read. Casual, direct. Name specific repos when listed above. Do NOT invent grade moves from commits alone — only cite grade/rubric changes when OVERNIGHT / RESCORE NOTES include them. Do NOT invent missing README/docs unless a rescore note says so.
 TIME RULES (hard):
 - "Just added / shipped / launched / overnight" product claims ONLY when that repo appears under SHIPPING ACTIVITY with commits that day.
 - A rescore alone is a score refresh, not new shipping. If a repo is only in RESCORE NOTES (no commits that day), talk about the grade move — never invent a fresh feature launch.

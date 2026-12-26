@@ -63,7 +63,7 @@ export const NORMIE_SURFACE_SHAPES = {
   overheard:
     '1-4 sentences matching the standard Overheard length. Same facts and repo names; explain why the podcast mention matters to token holders in plain words, no insider terms.',
   rescoreSummary:
-    '1–2 short sentences. Warm friend texting. Lead with what landed in everyday words (no file paths, no ~/Desktop, no acronyms like TCC unless you explain them), then one soft score note. Never name rubric rows, never say Shipping leverage / +N pts, never dump commit titles (no fleet-health, per-VM, POOL, login dir). Translate the work into what a person would notice.',
+    '1–2 short sentences. Warm friend texting. Lead with what landed in everyday words (no file paths, no ~/Desktop, no acronyms like TCC unless you explain them), then one soft score note. Never name rubric rows, never say Public leverage / +N pts, never dump commit titles (no fleet-health, per-VM, POOL, login dir). Translate the work into what a person would notice.',
   rubricSource:
     '1–2 short sentences only (~35–50 words). About 25–30% shorter than a typical technical "why this score" note. Cover the gist (what it is + why the score), not every file name. Ban jargon — say "math proofs a computer checks" not Lean 4 / R1CS; say "outside contest" not zk.golf API; say "no money at risk" not "no custody surface".',
 } as const
@@ -74,28 +74,28 @@ export const NORMIE_SURFACE_SHAPES = {
  */
 export const NORMIE_EXAMPLES: { label: string; dev: string; normie: string }[] = [
   {
-    label: 'Infrastructure repo (clawd-containers)',
-    dev: "This repo is the infrastructure layer for clawdbotatg's autonomous agent fleet — the host-side tooling that runs five Claude Code workers in isolated tart VMs on an Apple Silicon Mac mini.",
+    label: 'Core brain repo (matrioshka-brain)',
+    dev: 'matrioshka-brain is a two-speed Solana market brain: mb-engine decides in microseconds, mb-brain researches with stored evidence, and live trading stays off unless the owner enables it.',
     normie:
-      "Ok so clawd-containers is basically the engine room of the whole CLAWD operation. It's the code that runs on a Mac mini somewhere and manages a little army of AI workers — each one living in its own virtual Mac, waking up when there's a job, doing the job, and going back to sleep.",
+      'This is the actual brain. One part reacts fast to Solana markets. The slower part researches and keeps sources. It practices on paper unless the owner turns live trading on.',
   },
   {
-    label: 'Reusable scaffold (claude-p-agent)',
-    dev: 'A clean, minimal Python scaffold that reduces any claude -p invocation into a reusable agent brain — persona, tools, and adapter hooks in one directory.',
+    label: 'Read-API product (murmuration)',
+    dev: 'Murmuration gathers nothing itself; every price, trade, wallet and holder comes from matrioshka-brain /api/v1, and latest trades link to the stored provider response.',
     normie:
-      "This is a lightweight, reusable template written in Python that makes it easier to build AI agents powered by Claude. Instead of setting up everything from scratch each time, a developer can use this as a starting point. The more projects that plug into it, the more useful it becomes.",
+      'Murmuration is a live 3D picture of smaller Solana tokens. It does not collect its own market feed — it reads the brain. You can still check where a number came from.',
   },
   {
-    label: 'Money-moving repo (LeftClaw Services)',
-    dev: 'The most economically active repo in the ecosystem: every job payment routes external USD into CLAWD via Uniswap V3, making it the primary ongoing demand driver for the token.',
+    label: 'Paper-first safety',
+    dev: 'Paper trading is the default. Live trading stays off unless MB_LIVE=1 and a signer key are set, with an on-chain SOL spending limit.',
     normie:
-      "LeftClaw Services is basically the most financially important part of the project right now. Every time someone pays for a job, that money comes in as regular dollars and automatically gets converted into CLAWD tokens through a trading platform called Uniswap V3 — which means it's the main thing actually creating real demand for the token.",
+      'The brain practices with pretend fills first. Real trading stays off unless the owner turns it on and sets a spending cap.',
   },
   {
-    label: 'Holder-economics signal (clawd-one-dollar-audit)',
-    dev: 'One holder-facing app shipped in the sample: clawd-one-dollar-audit went live offering $1 smart-contract audits. The economic signal remains light, but this is a working proof of the one-dollar model.',
+    label: 'Evidence rule',
+    dev: 'The stated rule is to report only what it found and where the data came from. No price predictions. Coordination is not treated as ownership.',
     normie:
-      "Someone actually built and launched a real app using this setup — it's called clawd-one-dollar-audit, and it offers smart-contract audits for just $1. It's not making big money yet, but it proves the whole \"$1 model\" idea actually works in the real world.",
+      'The brain is supposed to say what it found and where the data came from. It is not supposed to promise a coin will pump.',
   },
   {
     label: 'Daily digest overview',

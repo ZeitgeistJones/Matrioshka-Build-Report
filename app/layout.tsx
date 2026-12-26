@@ -1,23 +1,16 @@
 import type { Metadata } from 'next'
-import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 import './mobile.css'
-import Web3Provider from '@/components/wallet/Web3Provider'
-import ClawdAchievementsBridge from '@/components/wallet/ClawdAchievementsBridge'
 import { ColorThemeProvider } from '@/components/ColorThemeProvider'
 import { NormieModeProvider, NORMIE_MODE_STORAGE_KEY } from '@/components/NormieModeProvider'
 import AppChrome from '@/components/AppChrome'
-import { EthUsdProvider } from '@/components/EthUsdProvider'
-import { getEthUsdRateCached } from '@/lib/ethUsdRate'
 import { COLOR_THEME_STORAGE_KEY, CUSTOM_THEME_STORAGE_KEY } from '@/lib/colorThemes'
+import { SITE_TITLE } from '@/lib/project'
 
-const SITE_URL = 'https://the-build-report.vercel.app'
-const SITE_TITLE = 'The Build Report'
-const SITE_DESCRIPTION = 'A plain English look at the repos, scored and sourced.'
-const ACHIEVEMENT_HUB_EMBED =
-  'https://community-achievement-hub.vercel.app/embed/clawd-achievements.js'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://matrioshka-build-report.vercel.app'
+const SITE_DESCRIPTION = 'A plain English look at Matrioshka Brain and Murmuration, scored and sourced.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -86,9 +79,7 @@ try{
   if(localStorage.getItem('${NORMIE_MODE_STORAGE_KEY}')!=='0')document.documentElement.dataset.normie='1';
 }catch(e){}})()`
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const ethUsdRate = await getEthUsdRateCached()
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -97,13 +88,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <ColorThemeProvider>
           <NormieModeProvider>
-          <EthUsdProvider rate={ethUsdRate}>
-          <Web3Provider>
-            <Script src={ACHIEVEMENT_HUB_EMBED} strategy="afterInteractive" />
-            <ClawdAchievementsBridge />
             <AppChrome>{children}</AppChrome>
-          </Web3Provider>
-          </EthUsdProvider>
           </NormieModeProvider>
         </ColorThemeProvider>
         <Analytics />

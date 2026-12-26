@@ -69,7 +69,7 @@ export function dominantRepoSentence(
 
   if (leaders.length === 1 || topShare >= 0.55) {
     if (kind === 'holder') {
-      return `${top.name} drove most of the holder-facing work we could score this window.`
+      return `${top.name} drove most of the brain-repo work we could score this window.`
     }
     if (kind === 'standards') {
       return `Most of the visible work landed on ${top.name}.`
@@ -148,19 +148,19 @@ function builderHook(pct: number, letter: string, trend: TrendDirection): string
 function economicHook(pct: number, letter: string, trend: TrendDirection): string {
   const tier = letterTier(letter)
   if (tier === 'top') {
-    if (trend === 'up') return 'Burn-app work is scoring stronger where commits landed.'
-    return 'Holder-facing repos with commits look economically sound.'
+    if (trend === 'up') return 'The brain repo is scoring stronger on architecture, evidence, and safety.'
+    return 'The brain repo looks solid on two-speed design, sources, and paper-first safety.'
   }
   if (tier === 'solid') {
-    if (trend === 'down') return 'Solid burn path, but commit weight shifted to weaker TM scores.'
-    return 'Burn mechanics hold up — room to sharpen the holder story.'
+    if (trend === 'down') return 'Brain quality is still solid, but recent work scored a bit weaker.'
+    return 'The brain holds up — room to sharpen evidence or safety notes.'
   }
   if (tier === 'mixed') {
-    return 'Mixed token-mechanic picture where the work actually happened.'
+    return 'Mixed Brain quality picture on the core repo.'
   }
-  if (trend === 'down') return 'Most commits this window landed on weaker burn-app rubrics.'
-  if (pct < 30) return 'Little burn-app quality in the commit mix this period.'
-  return 'Economic scores lag where shipping concentrated.'
+  if (trend === 'down') return 'Brain quality slipped where recent work landed.'
+  if (pct < 30) return 'The brain repo scored weakly on architecture, evidence, or safety.'
+  return 'Brain quality lags the live tree and README claims.'
 }
 
 function integrityHook(pct: number, letter: string, trend: TrendDirection): string {
@@ -179,7 +179,7 @@ function integrityHook(pct: number, letter: string, trend: TrendDirection): stri
   }
   if (trend === 'down') return 'Most commit weight landed on lower-scoring repos this window.'
   if (pct < 45) return 'Commits on weaker rubric scores dominated this window.'
-  return 'Builder standards need attention where work happened.'
+  return 'Evidence standards need attention where work happened.'
 }
 
 function signalInsights(signals: Signal[], max = 2): string[] {
@@ -274,9 +274,9 @@ export function economicCardFace(grade: TokenMechanicGrade, period: Period): Gra
   if (grade.tagCommits && period !== '60d' && insights.length < 2) {
     const holder = grade.tagCommits.direct + grade.tagCommits.lock + grade.tagCommits.indirect
     if (holder > 0 && grade.tagCommits.infra === 0) {
-      insights.push('All commit weight stayed on holder-facing repos — no infra dilution.')
+      insights.push('All commit weight stayed on brain-repo repos — no infra dilution.')
     } else if (grade.tagCommits.infra > holder && insights.length < 2) {
-      insights.push('Infra/R&D commits outpaced holder-facing work this window.')
+      insights.push('Infra/R&D commits outpaced brain-repo work this window.')
     }
   }
 
@@ -334,7 +334,7 @@ export function builderCardLayman(
   if (period === '60d') {
     base =
       tier === 'top'
-        ? `Over the last two months, clawdbotatg has kept a strong shipping rhythm across many projects. Sustained output like this is what holders usually want to see.`
+        ? `Over the last two months, Matrioshka Brain has kept a strong shipping rhythm across many projects. Sustained output like this is what holders usually want to see.`
         : tier === 'solid'
           ? `Across the last two months, work has landed steadily — not a single sprint, but a dependable build cadence.`
           : tier === 'mixed'
@@ -360,7 +360,7 @@ export function builderCardLayman(
   if (period === '7d') {
     base =
       tier === 'top'
-        ? `This week, clawdbotatg has been shipping across a healthy spread of projects — the kind of rhythm that usually means fixes and features are landing in real time.`
+        ? `This week, Matrioshka Brain has been shipping across a healthy spread of projects — the kind of rhythm that usually means fixes and features are landing in real time.`
         : tier === 'solid'
           ? `This week shows dependable output: several projects moved, just not at an all-out sprint.`
           : tier === 'mixed'
@@ -369,7 +369,7 @@ export function builderCardLayman(
   } else {
     base =
       tier === 'top'
-        ? `This month, clawdbotatg has been shipping almost daily across a wide set of projects — momentum like this usually means holders are seeing real movement.`
+        ? `This month, Matrioshka Brain has been shipping almost daily across a wide set of projects — momentum like this usually means holders are seeing real movement.`
         : tier === 'solid'
           ? `This month, work has landed regularly across several projects — steady and reliable, if not a peak burst.`
           : tier === 'mixed'
@@ -401,9 +401,9 @@ export function economicCardLayman(
 
   if (weight === 0 && grade.counts.repos === 0) {
     if (stats?.commits === 0 || (period === '24h' && !holderFacing)) {
-      return `There was not enough holder-facing work in ${window} to say much about economics. The grade is mostly reflecting quiet data, not a clean read on apps and locks.`
+      return `There was not enough brain-repo work in ${window} to say much about economics. The grade is mostly reflecting quiet data, not a clean read on apps and locks.`
     }
-    return `We do not have enough holder-facing project activity in ${window} to draw a strong economics read. Check a longer window once more work lands on those projects.`
+    return `We do not have enough brain-repo project activity in ${window} to draw a strong economics read. Check a longer window once more work lands on those projects.`
   }
 
   const tier = letterTier(grade.letter)
@@ -414,40 +414,40 @@ export function economicCardLayman(
       tier === 'top'
         ? `Over two months, the projects that serve holders directly have looked economically sound where the work actually happened.`
         : tier === 'solid'
-          ? `Across two months, holder-facing projects are holding up — solid mechanics, with room to sharpen the story.`
+          ? `Across two months, brain-repo projects are holding up — solid mechanics, with room to sharpen the story.`
           : tier === 'mixed'
             ? `The two-month holder-economics picture is mixed: strong spots and weak spots, depending on where commits landed.`
-            : `Over two months, much of the meaningful work did not concentrate on the holder-facing projects we score hardest.`
-    return `${base} ${trendFlavor(grade.trend, 'holder economics', period)}`
+            : `Over two months, much of the meaningful work did not concentrate on the brain-repo projects we score hardest.`
+    return `${base} ${trendFlavor(grade.trend, 'brain quality', period)}`
   }
 
   if (period === '24h') {
     base =
       tier === 'top'
-        ? `In the last day, the holder-facing work that did ship scored well on how it serves the community.`
+        ? `In the last day, the brain-repo work that did ship scored well on how it serves the community.`
         : tier === 'solid'
-          ? `Yesterday's holder-facing updates look reasonably sound — not perfect, but aligned with what holders expect.`
+          ? `Yesterday's brain-repo updates look reasonably sound — not perfect, but aligned with what holders expect.`
           : tier === 'mixed'
             ? `The last day did not give a clean holder-economics story — a little activity, but not a clear win.`
-            : `In the last 24 hours, holder-facing projects did not put their best foot forward where we could see it.`
+            : `In the last 24 hours, brain-repo projects did not put their best foot forward where we could see it.`
   } else if (period === '7d') {
     base =
       tier === 'top'
         ? `This week, apps and locks that serve holders look healthy where commits actually landed.`
         : tier === 'solid'
-          ? `This week, holder economics are in decent shape — good enough to trust, with polish still available.`
+          ? `This week, brain quality are in decent shape — good enough to trust, with polish still available.`
           : tier === 'mixed'
-            ? `This week, holder economics are split: some projects look strong, others still need work.`
-            : `This week, most visible work did not land on the holder-facing projects scored here.`
+            ? `This week, brain quality are split: some projects look strong, others still need work.`
+            : `This week, most visible work did not land on the brain-repo projects scored here.`
   } else {
     base =
       tier === 'top'
-        ? `This month, holder-facing projects look strong where the builder spent time — economics align with what holders are told.`
+        ? `This month, brain-repo projects look strong where the builder spent time — economics align with what holders are told.`
         : tier === 'solid'
-          ? `This month, holder economics are holding up well, with a little room to sharpen how projects serve the community.`
+          ? `This month, brain quality are holding up well, with a little room to sharpen how projects serve the community.`
           : tier === 'mixed'
             ? `This month, the holder-economics picture is uneven — effort landed in different quality buckets.`
-            : `This month, much of the work we can see did not concentrate on holder-facing projects.`
+            : `This month, much of the work we can see did not concentrate on brain-repo projects.`
   }
 
   const holderLeaders = githubStats
@@ -466,10 +466,10 @@ export function economicCardLayman(
   }
 
   if (grade.holderCoveragePct != null && grade.holderCoveragePct < 20) {
-    base += ` Only about ${grade.holderCoveragePct}% of commits this window landed on holder-facing projects — most activity was elsewhere, so this grade reflects thin CLAWD value delivery as much as app quality.`
+    base += ` Only about ${grade.holderCoveragePct}% of commits this window landed on the brain repo — most activity was Murmuration, so this grade is reading a quieter core repo.`
   }
 
-  return `${base} ${trendFlavor(grade.trend, 'holder economics', period)}`
+  return `${base} ${trendFlavor(grade.trend, 'brain quality', period)}`
 }
 
 export function shippingLeverageCardLayman(
@@ -482,7 +482,7 @@ export function shippingLeverageCardLayman(
   const weight = grade.counts.high + grade.counts.mid + grade.counts.low
 
   if (weight === 0 && grade.counts.repos === 0) {
-    return `Not enough infrastructure or tooling activity in ${window} to read shipping leverage. This grade needs commits on the repos that support the builder behind the scenes — try a longer window.`
+    return `Not enough infrastructure or tooling activity in ${window} to read public leverage. This grade needs commits on the repos that support the builder behind the scenes — try a longer window.`
   }
 
   const tier = letterTier(grade.letter)
@@ -495,9 +495,9 @@ export function shippingLeverageCardLayman(
         : tier === 'solid'
           ? `Across two months, the behind-the-scenes tooling is doing real work — a solid path from infrastructure to holder value.`
           : tier === 'mixed'
-            ? `The two-month shipping-leverage picture is mixed: some tooling clearly speeds up holder-facing work, some is harder to connect.`
+            ? `The two-month shipping-leverage picture is mixed: some tooling clearly speeds up brain-repo work, some is harder to connect.`
             : `Over two months, much of the infrastructure work is hard to tie back to a clear path to holder value.`
-    return `${base} ${trendFlavor(grade.trend, 'shipping leverage', period)}`
+    return `${base} ${trendFlavor(grade.trend, 'public leverage', period)}`
   }
 
   if (period === '24h') {
@@ -512,11 +512,11 @@ export function shippingLeverageCardLayman(
   } else if (period === '7d') {
     base =
       tier === 'top'
-        ? `This week, the infrastructure and tooling that moved clearly multiplies how fast holder-facing apps can ship.`
+        ? `This week, the infrastructure and tooling that moved clearly multiplies how fast brain-repo apps can ship.`
         : tier === 'solid'
           ? `This week, behind-the-scenes tooling is pulling its weight — a decent path toward holder value.`
           : tier === 'mixed'
-            ? `This week, shipping leverage is split: some tooling speeds things up, some is unclear.`
+            ? `This week, public leverage is split: some tooling speeds things up, some is unclear.`
             : `This week, most infrastructure work was hard to connect to a clear holder-value payoff.`
   } else {
     base =
@@ -536,7 +536,7 @@ export function shippingLeverageCardLayman(
     leaders.length && weight > 0 ? dominantRepoSentence(leaders, weight, 'shipping') : null
   if (dominant) base += ` ${dominant}`
 
-  return `${base} ${trendFlavor(grade.trend, 'shipping leverage', period)}`
+  return `${base} ${trendFlavor(grade.trend, 'public leverage', period)}`
 }
 
 export function integrityCardLayman(
@@ -548,7 +548,7 @@ export function integrityCardLayman(
   const window = periodPhrase(period)
 
   if (grade.counts.commitWeight === 0 && grade.counts.active === 0) {
-    return `Not enough scored project activity in ${window} to read builder standards. This grade needs commits on scored repos — try a longer window.`
+    return `Not enough scored project activity in ${window} to read evidence standards. This grade needs commits on scored repos — try a longer window.`
   }
 
   const lowShare =
@@ -602,7 +602,7 @@ export function integrityCardLayman(
   if (weakGrade && lowShare >= 40) {
     base = `This window, a large share of commits landed on projects with weaker safety, testing, and transparency scores — that pulls the standards grade down even when the work itself looks like routine polish. ${base}`
   } else if (weakGrade) {
-    base = `Overall rubric scores are weak this window — the busiest projects do not score well on builder standards. ${base}`
+    base = `Overall rubric scores are weak this window — the busiest projects do not score well on evidence standards. ${base}`
   }
 
   if (drag && tier !== 'top') {
@@ -615,7 +615,7 @@ export function integrityCardLayman(
       ? dominantRepoSentence(leaders, grade.counts.commitWeight, 'standards')
       : null
 
-  return `${base}${dominant ? ` ${dominant}` : ''} ${trendFlavor(grade.trend, 'builder standards', period)}`
+  return `${base}${dominant ? ` ${dominant}` : ''} ${trendFlavor(grade.trend, 'evidence standards', period)}`
 }
 
 /** True when digest exists but this period's card blurbs are missing (old cache shape). */

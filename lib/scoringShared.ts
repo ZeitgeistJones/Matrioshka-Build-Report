@@ -30,9 +30,9 @@ export function effectiveTag(repo: { githubSlug: string; tag: Tag }): Tag {
   return getEffectiveTagFromCriticalPath(repo)
 }
 
-/** Holder-facing commit-share numerator: direct, supply-lock, and indirect. */
+/** Brain-quality sample: the core brain repo. */
 export function isHolderFacingTag(tag: Tag): boolean {
-  return tag === 'direct' || tag === 'supply-lock' || tag === 'indirect'
+  return tag === 'brain'
 }
 
 /** B3: quiet window falls back to full sample so grades don't collapse on zero commits. */

@@ -1,6 +1,6 @@
 'use client'
 
-// $CLAWD mentions feed — monthly volume chart, source filter, and linked mention list.
+// $MATRIOSHKA mentions feed — monthly volume chart, source filter, and linked mention list.
 import { useMemo, useState } from 'react'
 import type { ClawdMention, ClawdMentionSource } from '@/lib/clawdMentions'
 

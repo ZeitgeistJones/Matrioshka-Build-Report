@@ -1,34 +1,25 @@
 import { getRedis } from '@/lib/redis'
 import { SCORING_CONTEXT_VERSION } from '@/lib/scoringContext'
 
-const ECOSYSTEM_CONTEXT_KEY = 'build-report:ecosystem-context'
+const ECOSYSTEM_CONTEXT_KEY = 'matrioshka-build-report:ecosystem-context'
 
 export const DEFAULT_ECOSYSTEM_CONTEXT = `
-clawdbotatg is an autonomous AI builder agent on Base blockchain. It builds tools for $CLAWD token holders.
-Key facts:
-- leftclaw-services: AI job marketplace — users pay USDC, buys and burns CLAWD automatically
-- clawd-incinerator: direct burn contract, 10M CLAWD per call
-- clawd-fomo3d-v2: onchain game, 20% of every pot burned
-- clawdviction / larv.ai: governance staking, locks 8% of CLAWD supply
-- clawd-vesting: builder supply-lock — completed launch promise, quiet is success
-- dead-simple-agent: agent framework powering the Leftclaw worker fleet
-- clawd-harness: multi-session web harness for interactive Claude Code — builder shipping engine
-- clawd-containers: Docker infrastructure running the worker bots
-- nerve-cord: coordination layer for the builder fleet — critical shipping infra
-- zkllmapi-v2: ZK-proof private AI API, accepts CLAWD as payment
-- ethskills: onchain knowledge graph for agents
-- yet-another-builder-agent: meta-agent that builds other agents
+Matrioshka Brain is an open-source two-speed AI brain for Solana markets, built by Jon Radoff (Metavert).
+Track ONLY these two GitHub repos — do not score the rest of the metavert-io org:
+- metavert-io/matrioshka-brain: System 1 (mb-engine, microseconds) + System 2 (mb-brain research, evidence, replay). MCP, paper trading, Proof of Foresight, public read API /api/v1. Live: https://matrioshka.metavert.io
+- metavert-io/murmuration: first full product on that read API. Live 3D sky. https://murmuration.metavert.io
+
+$MATRIOSHKA (Solana mint 9HPjA1uhgKdtGet6DRQaKX7LRNGRKpTEH7M9bcNEpump) is a community pump.fun token. Jon says he did not launch the coin. Own-copy mode has no token.
 
 Tag definitions:
-- direct: burn mechanic on every interaction (burns CLAWD permanently)
-- supply-lock: removes CLAWD from circulation temporarily (staking/vesting)
-- indirect: enables other repos that burn CLAWD — score shipping leverage, not direct burn
-- infrastructure: foundational tooling — score shipping leverage, not direct CLAWD mechanic
-- theoretical: R&D, no live mechanic yet
+- brain: the core two-speed intelligence system — score Brain quality
+- product: an app built on the brain read API — score Public leverage
 
-Lifecycle (display): Shipping = commits in window; Stable = quiet but functioning (normal for infra, waiting burns, locks); Done = completed supply-lock with promise held.
+Every repo also gets Evidence standards: honesty of claims, safety, transparency, architecture alignment, tests/CI.
 
-The project's stated goals: every consumer app burns CLAWD, autonomous operation, walkaway test (runs without clawdbotatg intervention).
+Stated rule: it only reports what it found and where the data came from. No price predictions, no "this will pump", no calling anyone a scammer. Coordination is not ownership.
+
+Do NOT apply CLAWD burn, supply-lock, CV, or "every consumer app burns the token" rubrics.
 `.trim()
 
 export { SCORING_CONTEXT_VERSION }

@@ -6,7 +6,7 @@ import { getGitHubStatsForDisplay } from '@/lib/githubStatsSnapshot'
 import { generateOverheardWriteup } from '@/lib/overheardWriteup'
 import { REPOS } from '@/lib/scores'
 
-/** Prefer the full clawdbotatg trackable set from the GitHub snapshot; fall back to scored REPOS. */
+/** Prefer the two tracked Matrioshka repos from the GitHub snapshot; fall back to scored REPOS. */
 async function getReposForMentionScan(): Promise<Array<{ githubSlug: string; name: string; context: string }>> {
   try {
     const stats = await getGitHubStatsForDisplay()
@@ -28,12 +28,12 @@ async function getReposForMentionScan(): Promise<Array<{ githubSlug: string; nam
   }))
 }
 
-const MENTION_KEY_PREFIX = 'build-report:podcast-mention:'
-const PENDING_SET_KEY = 'build-report:podcast-mentions-pending'
-const CANDIDATE_SET_KEY = 'build-report:podcast-mentions-candidate'
-const PUBLISHED_SET_KEY = 'build-report:podcast-mentions-published'
-const SCANNED_EPISODES_KEY = 'build-report:podcast-scanned-episodes'
-const MODE_KEY = 'build-report:overheard-mode'
+const MENTION_KEY_PREFIX = 'matrioshka-build-report:podcast-mention:'
+const PENDING_SET_KEY = 'matrioshka-build-report:podcast-mentions-pending'
+const CANDIDATE_SET_KEY = 'matrioshka-build-report:podcast-mentions-candidate'
+const PUBLISHED_SET_KEY = 'matrioshka-build-report:podcast-mentions-published'
+const SCANNED_EPISODES_KEY = 'matrioshka-build-report:podcast-scanned-episodes'
+const MODE_KEY = 'matrioshka-build-report:overheard-mode'
 
 export type OverheardMode = 'automatic' | 'manual'
 
@@ -262,7 +262,7 @@ export const KEYWORD_BLOCKLIST: Record<string, string[]> = {
 }
 
 /** Extra context tokens that make an ambiguous keyword count as a real mention. */
-const ECOSYSTEM_CONTEXT_TOKENS = ['clawd', 'clawdbot', 'clawdbotatg', '$clawd', 'leftclaw']
+const ECOSYSTEM_CONTEXT_TOKENS = ['matrioshka', '$matrioshka', 'matrioshka brain', 'matrioshkax']
 
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

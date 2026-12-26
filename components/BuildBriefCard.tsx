@@ -88,7 +88,7 @@ export default function BuildBriefCard({ brief }: Props) {
         >
           Yesterday&apos;s Build
           <span style={{ fontWeight: 500, textTransform: 'none', letterSpacing: 0, marginLeft: 6, color: 'var(--text-muted)' }}>
-            · CLAWD
+            · MATRIOSHKA
           </span>
         </span>
         <span className="build-brief-meta" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>

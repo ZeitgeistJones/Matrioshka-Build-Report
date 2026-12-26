@@ -34,9 +34,9 @@ import { SCORING_CONTEXT_VERSION } from './scoringContext'
 import { normieVoiceGuidance } from './normieVoice'
 import { attachRubricSourceNormies } from './rubricSourceNormie'
 
-const CACHE_KEY_PREFIX = 'build-report:autoscore:v3:'
-const CACHE_KEY_PREFIX_V2 = 'build-report:autoscore:v2:'
-const CACHE_KEY_PREFIX_V1 = 'build-report:autoscore:'
+const CACHE_KEY_PREFIX = 'matrioshka-build-report:autoscore:v3:'
+const CACHE_KEY_PREFIX_V2 = 'matrioshka-build-report:autoscore:v2:'
+const CACHE_KEY_PREFIX_V1 = 'matrioshka-build-report:autoscore:'
 
 const CRON_CACHE_TTL_SEC = 60 * 60 * 24 * 7
 const STALE_PERSISTENT_MS = 30 * 24 * 60 * 60 * 1000
@@ -144,7 +144,7 @@ function relabelLegacyTmRowsToSl(rows: RubricRow[]): RubricRow[] {
   })
 }
 
-const VALID_TAGS = new Set(['direct', 'supply-lock', 'indirect', 'infrastructure', 'theoretical'])
+const VALID_TAGS = new Set(['brain', 'product'])
 
 export function toRawRepo(gh: {
   name: string
@@ -213,7 +213,7 @@ async function inferScore(
     'If evidence is absent for a row, say so in source and default per the tag rules — do not invent artifacts.\n' +
     'If Chronicle/ecosystem context and repo evidence conflict, repo evidence wins for builderIntegrity rows; Chronicle/ecosystem context governs economic role, tag choice, and TM/SL framing.\n\n'
 
-  const prompt = `You are scoring a GitHub repository for the clawdbotatg CLAWD ecosystem (scoring v3).
+  const prompt = `You are scoring a GitHub repository for the Matrioshka Brain ($MATRIOSHKA) Build Report.
 
 ${chronicleBlock}${communityBlock}${ecosystemCtx}
 
@@ -226,17 +226,19 @@ Last pushed: ${repo.pushedAt}
 Status (computed from push date): ${derivedStatus}
 
 ${evidenceBlock}${evidenceInstructions}Infer:
-1. tag: one of direct | supply-lock | indirect | infrastructure | theoretical
-2. Economic axis (pick ONE based on tag):
-   - direct or supply-lock → tokenMechanic rubric (consumer labels), shippingLeverage: null
-   - indirect, infrastructure, or theoretical → shippingLeverage rubric, tokenMechanic: null
-3. builderIntegrity rubric (5 rows — ALWAYS include all five; apply tag-specific BI rules below)
+1. tag: one of brain | product
+   - matrioshka-brain → brain
+   - murmuration → product
+2. Quality axis (pick ONE based on tag):
+   - brain → tokenMechanic rubric (Brain quality labels), shippingLeverage: null
+   - product → shippingLeverage rubric (Public leverage labels), tokenMechanic: null
+3. builderIntegrity rubric (5 Evidence standards rows — ALWAYS include all five)
 4. verdict: 2-3 sentence plain English — honest, not hype; quick-glance friendly
 5. normieVerdict: a plain-English ("normie") rewrite of the verdict for someone who knows nothing about code or crypto. Same facts, warmer voice. Follow this voice guide:
 ${normieVoiceGuidance('verdict')}
 6. adminNote: one sentence — live AI score, not a launch baseline
 
-Framing: score by repo type, not one universal standard. Infra/indirect score shipping leverage, not direct burn. Low GitHub activity is not automatic failure. CV/CONVICTION ≠ CLAWD burns. Locks/vesting ≠ burns. Hold clawdbotatg accountable on consumer apps and money-moving repos; do not penalize dev tools for missing burns.
+Framing: score the two-speed brain and the first product on its read API. Do NOT score token burns, staking, CV, or CLAWD-style holder economics. Squash-heavy GitHub history is not missing architecture. No price predictions.
 
 ${ECOSYSTEM_DECODER_RING}
 
@@ -248,23 +250,23 @@ ${BI_PROMPT}
 
 Respond ONLY with valid JSON, no markdown:
 {
-  "tag": "infrastructure",
-  "tokenMechanic": null,
-  "shippingLeverage": [
-    { "label": "Multiplies builder shipping capacity", "weight": "40%", "level": "mid", "source": "..." },
-    { "label": "Downstream path to holder value", "weight": "35%", "level": "mid", "source": "..." },
-    { "label": "Role in ecosystem workflow", "weight": "25%", "level": "mid", "source": "..." }
+  "tag": "brain",
+  "tokenMechanic": [
+    { "label": "Two-speed architecture is real", "weight": "50%", "level": "mid", "source": "..." },
+    { "label": "Evidence for every number", "weight": "30%", "level": "mid", "source": "..." },
+    { "label": "Paper-first safety and gated live path", "weight": "20%", "level": "mid", "source": "..." }
   ],
+  "shippingLeverage": null,
   "builderIntegrity": [
-    { "label": "On-chain commitments and constraints", "weight": "22%", "level": "mid", "source": "..." },
-    { "label": "User funds, risk, and safety posture", "weight": "20%", "level": "mid", "source": "..." },
+    { "label": "Honesty of claims", "weight": "22%", "level": "mid", "source": "..." },
+    { "label": "Safety posture", "weight": "20%", "level": "mid", "source": "..." },
     { "label": "Transparency and verifiability", "weight": "18%", "level": "mid", "source": "..." },
-    { "label": "Governance, token-economics, and ecosystem alignment", "weight": "20%", "level": "mid", "source": "..." },
-    { "label": "Security, testing, and cryptographic rigor", "weight": "20%", "level": "mid", "source": "..." }
+    { "label": "Architecture alignment", "weight": "20%", "level": "mid", "source": "..." },
+    { "label": "Security, testing, and CI", "weight": "20%", "level": "mid", "source": "..." }
   ],
   "verdict": "...",
   "normieVerdict": "...",
-  "adminNote": "Live AI score (v3) — inferred from repo metadata and ecosystem context v${SCORING_CONTEXT_VERSION}."
+  "adminNote": "Live AI score — inferred from repo metadata and Matrioshka scoring context v${SCORING_CONTEXT_VERSION}."
 }`
 
   const maxAttempts = 2

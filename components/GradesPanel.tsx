@@ -55,9 +55,9 @@ interface Props {
 
 const CARD_LABELS: Record<CardId, string> = {
   builder: 'Builder activity',
-  economic: 'Holder economics',
-  integrity: 'Builder standards',
-  leverage: 'Shipping leverage',
+  economic: 'Brain quality',
+  integrity: 'Evidence standards',
+  leverage: 'Public leverage',
 }
 
 const CARD_RUBRIC_ID: Record<CardId, string> = {
@@ -547,18 +547,18 @@ export default function GradesPanel({
     ? digestCards![period].economic
     : tg
       ? economicCardLayman(tg, period, stats ? { commits: stats.commits } : null, githubStats, repos)
-      : 'Holder economics score unavailable')
+      : 'Brain quality score unavailable')
   const integrityCopy = (normieRow?.integrity) ?? (digestHasPeriod
     ? digestCards![period].integrity
     : ig
       ? integrityCardLayman(ig, period, githubStats, repos)
-      : 'Builder standards score unavailable')
+      : 'Evidence standards score unavailable')
   const leverageCopy =
     (normieRow?.leverage) ??
     digestCards?.[period]?.leverage ??
     (sg
       ? shippingLeverageCardLayman(sg, period, githubStats, repos)
-      : 'Shipping leverage score unavailable')
+      : 'Public leverage score unavailable')
 
   const digestPeriodMissing =
     digestCards != null && digestMissingPeriodCards(digestCards, period)
@@ -580,18 +580,16 @@ export default function GradesPanel({
     ),
     economic: tg?.counts && (
       <>
-        {tg.counts.repos > 0 && statSpan(`${tg.counts.repos} holder-facing repos scored`)}
-        {tg.holderCoveragePct != null && statSpan(`${tg.holderCoveragePct}% of commits holder-facing`)}
+        {tg.counts.repos > 0 && statSpan(`${tg.counts.repos} brain repo scored`)}
+        {tg.holderCoveragePct != null && statSpan(`${tg.holderCoveragePct}% of commits on the brain`)}
         {tg.qualityPct != null && tg.qualityPct !== tg.pct && statSpan(`quality ${tg.qualityPct}% before coverage`)}
         {tg.counts.high > 0 && statSpan(`${tg.counts.high} high-scoring commits`)}
         {tg.counts.mid > 0 && statSpan(`${tg.counts.mid} mid-scoring commits`)}
         {tg.counts.low > 0 && statSpan(`${tg.counts.low} low-scoring commits`)}
         {period !== '60d' && tg.tagCommits && (
           <>
-            {tg.tagCommits.direct > 0 && statSpan(`${tg.tagCommits.direct} direct-burn commits`)}
-            {tg.tagCommits.lock > 0 && statSpan(`${tg.tagCommits.lock} supply-lock commits`)}
-            {tg.tagCommits.indirect > 0 && statSpan(`${tg.tagCommits.indirect} indirect commits`)}
-            {tg.tagCommits.infra > 0 && statSpan(`${tg.tagCommits.infra} infrastructure commits`)}
+            {tg.tagCommits.direct > 0 && statSpan(`${tg.tagCommits.direct} brain commits`)}
+            {tg.tagCommits.infra > 0 && statSpan(`${tg.tagCommits.infra} product commits`)}
           </>
         )}
       </>
@@ -608,12 +606,12 @@ export default function GradesPanel({
     ),
     leverage: sg && (
       <>
-        {sg.counts.repos > 0 && statSpan(`${sg.counts.repos} infra/tooling repos scored`)}
+        {sg.counts.repos > 0 && statSpan(`${sg.counts.repos} product repo scored`)}
         {sg.counts.high > 0 && statSpan(`${sg.counts.high} high-leverage commits`)}
         {sg.counts.mid > 0 && statSpan(`${sg.counts.mid} mid-leverage commits`)}
         {sg.counts.low > 0 && statSpan(`${sg.counts.low} low-leverage commits`)}
         {statSpan(
-          'Scored on tooling that helps ship holder value, not direct CLAWD burn. Sibling Ecosystem Grade to Holder economics.',
+          'Scored on how faithfully the product uses the brain read API. Sibling Ecosystem Grade to Brain quality.',
           true,
         )}
       </>
@@ -728,7 +726,7 @@ export default function GradesPanel({
                   whiteSpace: 'nowrap',
                 }}
               >
-                Two lenses on holder value
+                Two lenses on the brain
               </span>
               <span style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
             </div>
@@ -753,7 +751,7 @@ export default function GradesPanel({
           cardId="integrity"
           isMobile={isMobile}
           grade={ig}
-          label="Builder Standards"
+          label="Evidence standards"
           period={period}
           laymanCopy={integrityCopy}
           trendExplanation={ig?.trendExplanation}
@@ -783,7 +781,7 @@ export default function GradesPanel({
                 whiteSpace: 'nowrap',
               }}
             >
-              Two lenses on holder value
+              Two lenses on the brain
             </span>
             <span style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
           </div>
@@ -793,7 +791,7 @@ export default function GradesPanel({
           cardId="economic"
           isMobile={isMobile}
           grade={tg}
-          label="Holder economics"
+          label="Brain quality"
           period={period}
           laymanCopy={economicCopy}
           trendExplanation={tg?.trendExplanation}
@@ -807,7 +805,7 @@ export default function GradesPanel({
           cardId="leverage"
           isMobile={isMobile}
           grade={sg}
-          label="Shipping leverage"
+          label="Public leverage"
           period={period}
           laymanCopy={leverageCopy}
           trendExplanation={sg?.trendExplanation}

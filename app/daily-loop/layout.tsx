@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://the-build-report.vercel.app'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://matrioshka-build-report.vercel.app'
 const TITLE = 'The Daily Loop'
 const DESCRIPTION =
-  'Stay in it — unofficial overnight shipping notes for tracked AI agent projects outside clawdbotatg.'
+  'Stay in it — unofficial overnight shipping notes for tracked AI agent projects outside Matrioshka Brain.'
 
 export const metadata: Metadata = {
   title: `${TITLE} — The Build Report`,

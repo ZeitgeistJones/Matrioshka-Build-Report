@@ -4,7 +4,7 @@ import { scanHolderRepos } from '@/lib/holderRepoScan'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 120
 
-/** Daily: rescan clawdbotatg GitHub repos for $CLAWD / CV holder mechanics (Admin → Holder Benefits). */
+/** Daily: rescan the two tracked Matrioshka repos for holder-feature mentions (Admin → Holder Benefits). */
 export async function GET(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET
   if (!cronSecret) {

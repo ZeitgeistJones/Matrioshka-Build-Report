@@ -1,15 +1,12 @@
+import { isTrackedRepoSlug } from './project'
+
 /** Repos excluded from listing, autoscore, and recent-unscored surfacing. */
 export function shouldSkipRepo(
   name: string,
   opts?: { forceInclude?: ReadonlySet<string> },
 ): boolean {
   if (opts?.forceInclude?.has(name)) return false
-
-  if (name === 'leftclaw-service-job' || name === '.github') return true
-  if (name.startsWith('leftclaw-service-job')) return true
-  if (name.startsWith('cv-')) return true
-  if (name.startsWith('job-')) return true
-  return false
+  return !isTrackedRepoSlug(name)
 }
 
 export function isAutoInferredNote(note: string | null | undefined): boolean {

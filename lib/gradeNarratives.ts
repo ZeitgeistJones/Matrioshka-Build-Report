@@ -30,8 +30,8 @@ function currentWindowLabel(period: Period): string {
 }
 
 function tagLabel(tag: ReturnType<typeof effectiveTag>): string {
-  if (tag === 'supply-lock') return 'supply lock'
-  if (tag === 'infrastructure' || tag === 'theoretical') return 'infra/R&D'
+  if (tag === 'brain') return 'brain'
+  if (tag === 'product') return 'product'
   return tag
 }
 
@@ -204,7 +204,7 @@ export function buildTokenMechanicTrendExplanation(
     const share = Math.round((holderCommitsNow / totalCommitsNow) * 100)
     if (share < 20) {
       bullets.push(
-        `Only ${share}% of commits this window landed on holder-facing apps and locks — most shipping was background tooling, which limits what this grade can say about CLAWD value delivery.`,
+        `Only ${share}% of commits this window landed on the brain repo — most shipping was Murmuration, so Brain quality is reading a quieter core repo.`,
       )
     }
   }
@@ -215,7 +215,7 @@ export function buildTokenMechanicTrendExplanation(
       bullets.push(`${name} joined the holder-economics sample with new activity.`)
     } else {
       bullets.push(
-        `${newlyActive.length} holder-facing projects picked up activity${formatRepoNames(newlyActive, stats, period, 2) ? `, led by ${formatRepoNames(newlyActive, stats, period, 2)}` : ''}.`,
+        `${newlyActive.length} brain-repo projects picked up activity${formatRepoNames(newlyActive, stats, period, 2) ? `, led by ${formatRepoNames(newlyActive, stats, period, 2)}` : ''}.`,
       )
     }
   }
@@ -225,7 +225,7 @@ export function buildTokenMechanicTrendExplanation(
     bullets.push(
       quietNames
         ? `Holder-facing projects that were busy before went quiet, including ${quietNames}.`
-        : `${quietNow.length} holder-facing projects that were active before went quiet this window.`,
+        : `${quietNow.length} brain-repo projects that were active before went quiet this window.`,
     )
   }
 
@@ -262,9 +262,9 @@ export function buildTokenMechanicTrendExplanation(
   const holderPrior = totalCommitsInWindow(stats, holderFacingNow, period, 'prior')
 
   if (holderNow > holderPrior && bullets.length < 4) {
-    bullets.push('More commits landed on holder-facing apps and locks than the prior window.')
+    bullets.push('More commits landed on brain-repo apps and locks than the prior window.')
   } else if (holderNow < holderPrior && bullets.length < 4) {
-    bullets.push('Fewer commits landed on holder-facing apps and locks than the prior window.')
+    bullets.push('Fewer commits landed on brain-repo apps and locks than the prior window.')
   }
 
   if (!bullets.length) {
@@ -274,10 +274,10 @@ export function buildTokenMechanicTrendExplanation(
   const trendLabel = formatTrendDelta(pct, priorPct, period)
   const headline =
     trend === 'up'
-      ? `Holder economics improved (${trendLabel}) — the busiest projects score better on how they serve holders.`
+      ? `Brain quality improved (${trendLabel}) — the busiest projects score better on how they serve holders.`
       : trend === 'down'
-        ? `Holder economics dipped (${trendLabel}) — more of the visible work landed on weaker holder-facing projects.`
-        : `Holder economics held steady (${trendLabel}) — similar quality where work happened.`
+        ? `Brain quality dipped (${trendLabel}) — more of the visible work landed on weaker brain-repo projects.`
+        : `Brain quality held steady (${trendLabel}) — similar quality where work happened.`
 
   return { headline, bullets: bullets.slice(0, 4) }
 }
@@ -404,7 +404,7 @@ export function buildShippingLeverageTrendExplanation(
 
   if (lowAdded.length && bullets.length < 4) {
     bullets.push(
-      `Some newly active tooling repos score lower on shipping leverage (${formatRepoNames(lowAdded, stats, period, 2)}).`,
+      `Some newly active tooling repos score lower on public leverage (${formatRepoNames(lowAdded, stats, period, 2)}).`,
     )
   }
 
@@ -426,7 +426,7 @@ export function buildShippingLeverageTrendExplanation(
     const holderShare = Math.round((holderCommitsNow / totalCommitsNow) * 100)
     if (holderShare < 20) {
       bullets.push(
-        `Only about ${holderShare}% of commits this window landed on holder-facing apps — most shipping was behind-the-scenes tooling, which is what this grade tracks.`,
+        `Only about ${holderShare}% of commits this window landed on brain-repo apps — most shipping was behind-the-scenes tooling, which is what this grade tracks.`,
       )
     }
   }
@@ -459,10 +459,10 @@ export function buildShippingLeverageTrendExplanation(
   const trendLabel = formatTrendDelta(pct, priorPct, period)
   const headline =
     trend === 'up'
-      ? `Shipping leverage rose (${trendLabel}) — the busiest infrastructure repos scored higher on multiplying holder value.`
+      ? `Public leverage rose (${trendLabel}) — the busiest infrastructure repos scored higher on multiplying holder value.`
       : trend === 'down'
-        ? `Shipping leverage dipped (${trendLabel}) — more commit weight landed on weaker infrastructure rubric scores.`
-        : `Shipping leverage held steady (${trendLabel}) — similar leverage quality where infrastructure commits landed.`
+        ? `Public leverage dipped (${trendLabel}) — more commit weight landed on weaker infrastructure rubric scores.`
+        : `Public leverage held steady (${trendLabel}) — similar leverage quality where infrastructure commits landed.`
 
   return { headline, bullets: bullets.slice(0, 4) }
 }

@@ -2,18 +2,15 @@ import { getEffectiveTag } from './criticalPath'
 import { showsEconomicNa } from './economicGrade'
 import type { Repo, RubricRow } from './scores'
 
-/** Shipping-leverage row that answers “how does this help $CLAWD holders?” */
-export const HOLDER_PATH_LABEL = 'Downstream path to holder value'
+export const HOLDER_PATH_LABEL = 'Evidence stays checkable downstream'
 
-/** Holder-economics row that traces the CLAWD effect for holders. */
-export const HOLDER_RELEVANCE_LABEL = 'Mechanism clarity and holder relevance'
+export const HOLDER_RELEVANCE_LABEL = 'Evidence for every number'
 
-/** Prefer these labels (in order) when promoting a “Why holders care” lead. */
 export const HOLDER_CARE_LEAD_LABELS = [
   HOLDER_PATH_LABEL,
   HOLDER_RELEVANCE_LABEL,
-  'Direct CLAWD economic impact',
-  'Revenue or burn path built in', // legacy TM
+  'Two-speed architecture is real',
+  'Built on the brain read API',
 ] as const
 
 export type HolderCareLead = {
@@ -21,51 +18,35 @@ export type HolderCareLead = {
   sourceLabel: string
 }
 
-/** One-line framing under expanded rubric sections — quick glance vs detail rows. */
 export function integritySectionFraming(repo: Repo, plain = false): string | null {
   if (showsEconomicNa(repo)) {
     return plain
-      ? 'How safe and clear this kind of tool is — not graded like a burn app.'
-      : 'Safety and transparency for this repo type — not scored like a burn app or on-chain product.'
-  }
-  if (getEffectiveTag(repo) === 'supply-lock') {
-    return plain
-      ? 'Did the lock hold, and can people check it? Quiet afterward can mean the job is done.'
-      : 'Did the lock hold and stay verifiable? Quiet after launch can be success.'
+      ? 'How honest, safe, and checkable this product is — scored on evidence, not token burns.'
+      : 'Evidence standards for a product built on the brain — honesty, safety, transparency, architecture, tests.'
   }
   return plain
-    ? 'Did they build what they said, safely, and follow through?'
-    : 'Accountability on stated vision, safety, and follow-through for holder-facing repos.'
+    ? 'Does the brain only report what it found, with sources, and stay paper-first?'
+    : 'Evidence standards for the core brain — honesty of claims, safety, transparency, architecture, tests/CI.'
 }
 
-/** Expanded scorecard section title — siblings, not umbrella + lens. */
 export function economicSectionTitle(repo: Repo): string {
-  return showsEconomicNa(repo) ? 'Shipping leverage' : 'Holder economics'
+  return showsEconomicNa(repo) ? 'Public leverage' : 'Brain quality'
 }
 
 export function economicSectionFraming(repo: Repo, plain = false): string | null {
   if (showsEconomicNa(repo)) {
     return plain
-      ? 'Does this help builders ship apps that burn or lock CLAWD? Feeds the Shipping leverage grade at the top.'
-      : 'Indirect holder value — how much this repo multiplies the builder\'s ability to ship consumer apps that burn or lock CLAWD. Rolls up into the Shipping leverage Ecosystem Grade at the top — a sibling lens to Holder economics.'
+      ? 'Does this app actually run on the brain’s public data, and can you check the numbers?'
+      : 'Public leverage — built on the brain read API, evidence stays checkable, useful as a live product. Rolls up into the Public leverage Ecosystem Grade.'
   }
-  if (getEffectiveTag(repo) === 'supply-lock') {
+  if (getEffectiveTag(repo) === 'brain') {
     return plain
-      ? 'CLAWD locked up (not the same as burning CV).'
-      : 'CLAWD lock / supply impact — CV burns are not CLAWD burns.'
-  }
-  if (getEffectiveTag(repo) === 'direct') {
-    return plain
-      ? 'Using it burns or locks CLAWD directly.'
-      : 'Direct CLAWD burn or lock on use.'
+      ? 'Is this really a two-speed brain that keeps evidence and stays on paper unless the owner says otherwise?'
+      : 'Brain quality — two-speed architecture, evidence for every number, paper-first safety. Rolls up into the Brain quality Ecosystem Grade.'
   }
   return null
 }
 
-/**
- * Promote the best holder-path / holder-relevance source as a card lead.
- * Works for shipping leverage and holder economics rubrics.
- */
 export function holderCareLeadFromRubric(
   rows: RubricRow[] | undefined,
   plain = false,
@@ -82,7 +63,6 @@ export function holderCareLeadFromRubric(
   return null
 }
 
-/** Put the promoted lead row first so the economic column matches the callout. */
 export function orderEconomicRowsForDisplay(
   rows: RubricRow[],
   leadLabel: string | null,
@@ -93,15 +73,14 @@ export function orderEconomicRowsForDisplay(
   return lead.length ? [...lead, ...rest] : rows
 }
 
-/** @deprecated Prefer orderEconomicRowsForDisplay — kept for call-site clarity on SL. */
 export function orderShippingLeverageRowsForDisplay(rows: RubricRow[]): RubricRow[] {
   return orderEconomicRowsForDisplay(rows, HOLDER_PATH_LABEL)
 }
 
 export function integrityGradeFootnote(): string {
-  return 'All tracked repos, commit-weighted — infra scored on infra-appropriate standards criteria.'
+  return 'Both tracked repos, commit-weighted — evidence standards, not token mechanics.'
 }
 
 export function builderActivityGradeFootnote(): string {
-  return 'Fixed targets tuned to this org\'s recent pace — velocity vs benchmarks, not repo quality.'
+  return 'Targets tuned to two squash-heavy repos — velocity vs those benchmarks, not repo quality.'
 }

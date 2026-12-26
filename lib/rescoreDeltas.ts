@@ -131,7 +131,7 @@ export function formatRescoreDeltaHeader(deltas: RescoreAggregateDelta): string 
   const parts: string[] = []
 
   if (deltas.economic.newPct != null) {
-    const axis = deltas.rowDeltas.shippingLeverage.length ? 'Shipping leverage' : 'Holder economics'
+    const axis = deltas.rowDeltas.shippingLeverage.length ? 'Public leverage' : 'Brain quality'
     if (deltas.economic.oldPct == null) {
       parts.push(`${axis}: first score (${deltas.economic.newPct}%)`)
     } else {
@@ -140,10 +140,10 @@ export function formatRescoreDeltaHeader(deltas: RescoreAggregateDelta): string 
   }
 
   if (deltas.builderIntegrity.oldPct == null) {
-    parts.push(`Builder standards: first score (${deltas.builderIntegrity.newPct}%)`)
+    parts.push(`Evidence standards: first score (${deltas.builderIntegrity.newPct}%)`)
   } else {
     parts.push(
-      `Builder standards ${deltas.builderIntegrity.label} (${deltas.builderIntegrity.oldPct}% → ${deltas.builderIntegrity.newPct}%)`,
+      `Evidence standards ${deltas.builderIntegrity.label} (${deltas.builderIntegrity.oldPct}% → ${deltas.builderIntegrity.newPct}%)`,
     )
   }
 
@@ -168,9 +168,9 @@ export function formatChangedRowsForPrompt(deltas: RescoreAggregateDelta): strin
     sections.push(`${title}:\n${lines.join('\n')}`)
   }
 
-  appendSection('Shipping leverage rows', deltas.rowDeltas.shippingLeverage)
-  appendSection('Token mechanic rows', deltas.rowDeltas.tokenMechanic)
-  appendSection('Builder standards rows', deltas.rowDeltas.builderIntegrity)
+  appendSection('Public leverage rows', deltas.rowDeltas.shippingLeverage)
+  appendSection('Brain quality rows', deltas.rowDeltas.tokenMechanic)
+  appendSection('Evidence standards rows', deltas.rowDeltas.builderIntegrity)
 
   return sections.length ? sections.join('\n\n') : 'No rubric row level changes.'
 }

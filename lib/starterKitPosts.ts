@@ -17,19 +17,19 @@ export const STARTER_KIT_POSTS: StarterKitPost[] = [
     id: 'what',
     title: 'What it is',
     variants: [
-      `The Build Report is a plain-English look at the clawdbotatg repos — scored and sourced, so you can follow what ships without living in GitHub.
+      `The Build Report is a plain-English look at the Matrioshka Brain repos — scored and sourced, so you can follow what ships without living in GitHub.
 
 Independent community project. Interpretive scores, not gospel.
 
 ${TBR_SITE_URL}`,
       `What is The Build Report?
 
-A site that tracks clawdbotatg's GitHub work and scores each repo in plain English — holder impact, builder standards, and activity — with sources you can check.
+A site that tracks Matrioshka Brain's GitHub work and scores each repo in plain English — holder impact, evidence standards, and activity — with sources you can check.
 
 ${TBR_SITE_URL}`,
-      `If you've ever wanted a readable map of the clawdbotatg stack instead of raw repos: that's The Build Report.
+      `If you've ever wanted a readable map of the Matrioshka Brain stack instead of raw repos: that's The Build Report.
 
-Scored. Sourced. Built for people who hold $CLAWD (and anyone curious).
+Scored. Sourced. Built for people following $MATRIOSHKA (and anyone curious).
 
 ${TBR_SITE_URL}`,
     ],
@@ -45,7 +45,7 @@ Still figuring parts of it out in the open. The goal stays the same: make the wo
 ${TBR_SITE_URL}`,
       `Why this site?
 
-I hold $CLAWD and got tired of guessing what the repos meant. So I made a plain-English scoreboard — interpretive, not official, useful if you want the same clarity.
+I follow $MATRIOSHKA and got tired of guessing what the repos meant. So I made a plain-English scoreboard — interpretive, not official, useful if you want the same clarity.
 
 ${TBR_SITE_URL}`,
       `The Build Report started as a personal need: less noise, more signal on what's actually being built.
@@ -69,9 +69,9 @@ ${TBR_SITE_URL}`,
 Skip it if you need investment advice or an "official" score from the core team — this isn't that.
 
 ${TBR_SITE_URL}`,
-      `Built for people who care what's shipping around $CLAWD and prefer plain English over jargon.
+      `Built for people who care what's shipping around Matrioshka Brain and prefer plain English over jargon.
 
-Not affiliated with clawdbotatg or the core team. Scores are one reading of public info — yours can differ.
+Not affiliated with Matrioshka Brain or the core team. Scores are one reading of public info — yours can differ.
 
 ${TBR_SITE_URL}`,
     ],
@@ -90,7 +90,7 @@ Toggle 24h / 7d / 30d / 60d. Grades are lenses, not verdicts.
 ${TBR_SITE_URL}`,
       `Those letter grades aren't a pass/fail on the whole ecosystem.
 
-They're separate questions — activity, standards, holder impact, shipping leverage — for the window you pick. Open a card for the detail.
+They're separate questions — activity, standards, holder impact, public leverage — for the window you pick. Open a card for the detail.
 
 ${TBR_SITE_URL}`,
       `How I use the grades on The Build Report:
@@ -106,49 +106,49 @@ ${TBR_SITE_URL}`,
   },
   {
     id: 'lenses',
-    title: 'Two holder-value lenses',
+    title: 'Two project lenses',
     variants: [
-      `Two lenses on holder value on The Build Report:
+      `Two lenses on The Build Report:
 
-Holder economics — apps that burn or lock $CLAWD.
-Shipping leverage — tooling that helps those apps ship faster.
+Brain quality — is the two-speed brain real, sourced, and paper-first?
+Public leverage — is Murmuration a real product on the brain's read API?
 
 Different questions on purpose.
 
 ${TBR_SITE_URL}`,
-      `Why some repos score on "shipping leverage" instead of burns:
+      `Why Murmuration scores on Public leverage:
 
-They're the engine room — infra and tooling. They don't burn $CLAWD directly; they speed up the apps that do.
+It is the first product built on the brain's public data. It does not gather its own market feed.
 
 ${TBR_SITE_URL}`,
-      `Infra repos don't get a Holder economics grade — that rubric is for burn/lock apps.
+      `The brain repo gets Brain quality. Murmuration gets Public leverage.
 
-They get Shipping leverage instead. Both grades sit as siblings at the top so you can see the split clearly.
+Both grades sit as siblings at the top so you can see the split clearly.
 
 ${TBR_SITE_URL}`,
     ],
   },
   {
     id: 'rescore',
-    title: 'Score, Rescore & burns',
+    title: 'Overnight scores',
     variants: [
-      `Score / Rescore on The Build Report is one click on a repo card.
+      `Repo grades on The Build Report refresh overnight when the two tracked repos ship.
 
-ETH goes to a buy-and-burn queue for $CLAWD. During the launch promo, eligible runs can pay your wallet and match that into the burn queue.
+No wallet. No paid rescore. No burn flow.
 
 Once scored, everyone sees the result.
 
 ${TBR_SITE_URL}`,
       `Want a fresher grade on a card?
 
-Hit Score or Rescore. It runs a live AI pass on the repo and caches the result for the site.
+Overnight autoscore runs a live AI pass on the repo and caches the result for the site.
 
-During the promo, eligible rescores can earn you ETH and fund burns — same click.
+v1 is readable with no wallet.
 
 ${TBR_SITE_URL}`,
-      `Rescoring isn't just for you — it updates the shared scoreboard.
+      `Scores are shared. Launch baseline is the Dec 26 snapshot. Live AI updates when overnight autoscore runs.
 
-Payment (or the promo subsidy) feeds the CLAWD buy-and-burn path. Execute burn on the homepage clears the queue when there's ETH pending.
+This is not financial advice.
 
 ${TBR_SITE_URL}`,
     ],

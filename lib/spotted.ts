@@ -6,9 +6,9 @@ import { REPOS } from '@/lib/scores'
 import { stripMarkdown } from '@/lib/textCleanup'
 import { normieVoiceGuidance } from '@/lib/normieVoice'
 
-const KEY_PREFIX = 'build-report:spotted:'
-const PENDING_SET_KEY = 'build-report:spotted-pending'
-const PUBLISHED_SET_KEY = 'build-report:spotted-published'
+const KEY_PREFIX = 'matrioshka-build-report:spotted:'
+const PENDING_SET_KEY = 'matrioshka-build-report:spotted-pending'
+const PUBLISHED_SET_KEY = 'matrioshka-build-report:spotted-published'
 
 export type SpottedEntry = {
   id: string
@@ -41,9 +41,9 @@ async function generateWriteup(params: {
   const repo = REPOS.find(r => r.githubSlug === params.repoSlug)
   const repoContext = repo
     ? `${repo.name} — ${repo.verdict ?? 'no summary available'}`
-    : 'a project in the clawdbotatg ecosystem (not a specific tracked repo)'
+    : 'a project in the Matrioshka Brain ecosystem (not a specific tracked repo)'
 
-  const prompt = `You write a very short column called "Spotted" — noteworthy mentions of the clawdbotatg ecosystem seen on X (Twitter). Here's the context:
+  const prompt = `You write a very short column called "Spotted" — noteworthy mentions of the Matrioshka Brain ecosystem seen on X (Twitter). Here's the context:
 
 Author: ${params.authorName}
 Who they are: ${params.accountContext || 'unknown — no context provided'}

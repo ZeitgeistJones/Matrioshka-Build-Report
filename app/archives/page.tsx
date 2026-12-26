@@ -31,7 +31,7 @@ export default async function ArchivesPage({
         Archives
       </h1>
       <p style={{ margin: '0 0 20px', fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-        Past clawdbotatg Build Briefs. Editions stay available for about 90 days.
+        Past Matrioshka Brain Build Briefs. Editions stay available for about 90 days.
       </p>
 
       <Suspense fallback={null}>
