@@ -133,36 +133,30 @@ export const RUBRIC_REFERENCE: RubricReferenceBlock[] = [
     id: 'builder-activity',
     title: 'Builder activity',
     appliesTo: 'ecosystem-wide grade only — not shown on repo cards',
-    note: 'Each signal contributes up to 20%. Targets are tuned to two squash-heavy repos, not a 150-repo org.',
+    note: 'Each signal contributes up to 25%. Targets are tuned to two fixed squash-heavy repos, not a growing org.',
     scope: 'ecosystem',
     rows: [
       {
         label: 'Total commits in window',
-        weight: '20%',
+        weight: '25%',
         teaser: 'Raw commit volume across the two tracked repos.',
         detail: 'Compared to window target (e.g. 6 commits in 30d). Capped at 100% of target. Squashed history keeps this modest on purpose.',
       },
       {
         label: 'Active days in window',
-        weight: '20%',
+        weight: '25%',
         teaser: 'Days with at least one commit.',
         detail: 'Rewards showing up across the window.',
       },
       {
-        label: 'New repos created',
-        weight: '20%',
-        teaser: 'New tracked repos started in the window.',
-        detail: 'This site tracks two repos only. A new tracked repo is rare.',
-      },
-      {
         label: 'Repos with new commits',
-        weight: '20%',
+        weight: '25%',
         teaser: 'Breadth — did the brain, the product, or both move?',
         detail: 'Full marks when both tracked repos have commits in a 30d/60d window.',
       },
       {
         label: 'Longest dry spell',
-        weight: '20%',
+        weight: '25%',
         teaser: 'Longest gap without commits ÷ window length.',
         detail:
           'Penalizes one long inactive stretch that active-day count alone cannot distinguish from evenly scattered rest days.',

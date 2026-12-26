@@ -14,7 +14,17 @@ const nextConfig = {
       },
       {
         source: '/yesterdays-builds',
-        destination: '/daily-loop',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/daily-loop',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/daily-loop/:path*',
+        destination: '/',
         permanent: true,
       },
     ]

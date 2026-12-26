@@ -28,8 +28,6 @@ This is not a wallet app. v1 is readable with no wallet, no paid rescore, and no
       heading: 'What’s in the tabs',
       body: `Repos is the main Build Report — ecosystem grades, repo cards, and the overnight digest.
 
-The Daily Loop (nav) is a separate overnight newspaper for other AI agent projects. Unofficial shipping digests only — no grades.
-
 Archives keeps past Build Briefs for about 90 days.
 
 Night Sky is a visual map of the two tracked repos.

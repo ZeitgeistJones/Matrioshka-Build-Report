@@ -12,9 +12,6 @@ function DesktopNavLinks() {
       <a href="/" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
         Repos
       </a>
-      <a href="/daily-loop" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-        The Daily Loop
-      </a>
       <a href="/archives" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
         Archives
       </a>
@@ -69,9 +66,6 @@ function MobileNavMenu({ open, onClose }: { open: boolean; onClose: () => void }
       <div id="mobile-nav-menu" className="mobile-nav-panel">
         <a href="/" className="mobile-nav-link" onClick={onClose}>
           Repos
-        </a>
-        <a href="/daily-loop" className="mobile-nav-link" onClick={onClose}>
-          The Daily Loop
         </a>
         <a href="/archives" className="mobile-nav-link" onClick={onClose}>
           Archives

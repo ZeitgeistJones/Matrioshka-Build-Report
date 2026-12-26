@@ -20,9 +20,9 @@ const PERIOD_LABELS: Record<Period, string> = {
 }
 
 const PERIOD_FOCUS: Record<Period, string> = {
-  '24h': 'Focus on what happened in the last day: same-day momentum, where commits landed, and the immediate signal for holders.',
-  '7d': 'Focus on what happened this week: recent momentum, where commits landed, and the short-term signal for holders.',
-  '30d': 'Focus on the current month: what is being built right now and what the grades mean for holders today.',
+  '24h': 'Focus on what happened in the last day: same-day momentum, where commits landed, and the immediate signal for readers.',
+  '7d': 'Focus on what happened this week: recent momentum, where commits landed, and the short-term signal for readers.',
+  '30d': 'Focus on the current month: what is being built right now and what the grades mean today.',
   '60d': 'Focus on the broader two-month picture: sustained patterns, whether activity is consistent or bursty, and how this week\'s work fits the longer arc.',
 }
 
@@ -54,7 +54,7 @@ function formatContext(ctx: OverallGradeContext): string {
     .join(', ')
 
   const activity = ctx.builderStats
-    ? `${PERIOD_LABELS[ctx.period]} activity: ${ctx.builderStats.commits} commits, ${ctx.builderStats.activeDays} active days, ${ctx.builderStats.newRepos} new repos`
+    ? `${PERIOD_LABELS[ctx.period]} activity: ${ctx.builderStats.commits} commits, ${ctx.builderStats.activeDays} active days`
     : `${PERIOD_LABELS[ctx.period]} activity: unavailable`
 
   return [

@@ -3,10 +3,7 @@
  *
  * Hobby allows each cron at most once per day. A schedule like
  * `0 10,14,18,22 * * *` rejects the *entire* deployment and leaves
- * production stuck on an old build (this blanked The Daily Loop for a week).
- *
- * Also asserts Daily Loop GitHub commit pagination stays capped — uncapped
- * pages on high-volume desks burned quota and emptied every other desk.
+ * production stuck on an old build.
  *
  * Run: node scripts/check-hobby-crons.mjs
  * Wired into: npm run build
@@ -81,6 +78,9 @@ for (const cron of crons) {
   const path = cron?.path
   const schedule = cron?.schedule
   if (!path || !schedule) fail(`cron missing path/schedule: ${JSON.stringify(cron)}`)
+  if (String(path).includes('daily-loop')) {
+    fail(`${path} is a Daily Loop cron — this site does not run The Daily Loop`)
+  }
   const n = firingsPerDay(schedule)
   if (n > 1) {
     fail(
@@ -89,43 +89,6 @@ for (const cron of crons) {
   }
   ok(`${path} → ${schedule} (${n}×/day)`)
 }
-
-const githubSrc = readFileSync(join(root, 'lib/externalOwnerGithub.ts'), 'utf8')
-const pageCap = githubSrc.match(/const MAX_COMMIT_PAGES\s*=\s*(\d+)/)
-if (!pageCap) fail('MAX_COMMIT_PAGES not found in lib/externalOwnerGithub.ts')
-if (Number(pageCap[1]) > 1) {
-  fail(
-    `MAX_COMMIT_PAGES=${pageCap[1]} — keep at 1. Multi-page commit walks on busy desks (OpenClaw) burn GitHub quota and blank The Daily Loop.`,
-  )
-}
-ok(`MAX_COMMIT_PAGES=${pageCap[1]}`)
-
-const briefSrc = readFileSync(join(root, 'lib/externalOwnerBrief.ts'), 'utf8')
-if (briefSrc.includes('batch stopped — consecutive GitHub rate limits (avoid empty paper)')) {
-  fail(
-    'externalOwnerBrief still aborts the full batch on consecutive rate limits — that blanks later desks',
-  )
-}
-if (!briefSrc.includes('healDailyLoopEdition')) {
-  fail('healDailyLoopEdition missing from externalOwnerBrief.ts')
-}
-ok('batch no longer aborts on consecutive rate limits; healDailyLoopEdition present')
-
-if (!briefSrc.includes('isPublishableExternalBrief')) {
-  fail('public brief quality gate is missing from externalOwnerBrief.ts')
-}
-const paperSrc = readFileSync(
-  join(root, 'components/ExternalBriefsNewspaper.tsx'),
-  'utf8',
-)
-if (!paperSrc.includes('isPublishableExternalBrief(r.brief)')) {
-  fail('Daily Loop paper does not block template/rate-limited fallback stories')
-}
-const shareSrc = readFileSync(join(root, 'lib/ybStoryShare.ts'), 'utf8')
-if (!shareSrc.includes('isPublishableExternalBrief(brief)')) {
-  fail('Daily Loop share pages do not block template/rate-limited fallback stories')
-}
-ok('public paper and share pages block unfinished fallback stories')
 
 const buildBriefSrc = readFileSync(join(root, 'lib/buildBrief.ts'), 'utf8')
 if (!buildBriefSrc.includes('generateTextGeminiFirst({')) {

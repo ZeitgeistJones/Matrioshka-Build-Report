@@ -265,4 +265,8 @@ export const CHANGELOG = [
     date: 'Dec 26, 2026',
     note: 'Matrioshka Brain v1 scoring. Tracks metavert-io/matrioshka-brain and metavert-io/murmuration only. Rubrics follow the two-speed brain, evidence-for-every-number rule, paper-first safety, and the public read API — not CLAWD burn, lock, or CV grades.',
   },
+  {
+    date: 'Dec 26, 2026',
+    note: 'Builder activity now scores two fixed repos only: commits, active days, repos with commits, and longest dry spell. New repos created is no longer a signal.',
+  },
 ]

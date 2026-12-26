@@ -7,12 +7,6 @@ import {
   yesterdayMountainDateKey,
 } from '@/lib/buildBrief'
 import { generateAndCacheNeedle } from '@/lib/needle'
-import {
-  generateAllExternalDigests,
-  healDailyLoopEdition,
-  listDailyLoopDeskGaps,
-} from '@/lib/externalOwnerBrief'
-import { collectMcpWire } from '@/lib/mcpWire'
 import { runOvernightActiveRescores } from '@/lib/overnightActiveRescore'
 
 export const dynamic = 'force-dynamic'
@@ -29,8 +23,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 })
   }
 
-  const startedAt = Date.now()
-
   try {
     const stats = await loadGitHubStatsForCron()
     if (!stats) {
@@ -41,7 +33,6 @@ export async function GET(req: NextRequest) {
     const editionKey = yesterdayMountainDateKey()
     const activity = collectBuildActivityForMountainDay(stats, repos, editionKey)
 
-    // Free-tier Gemini: catch up the most overdue grades before digest/Needle/Loop.
     const overnight = await runOvernightActiveRescores({
       stats,
       dateKey: editionKey,
@@ -54,7 +45,6 @@ export async function GET(req: NextRequest) {
 
     const digest = await generateAndCacheDailyDigest(stats, repos, editionKey)
 
-    // Homepage first: external desks can run long enough to hit the 300s limit.
     const needle = await generateAndCacheNeedle({
       dateKey: editionKey,
       force: true,
@@ -63,32 +53,6 @@ export async function GET(req: NextRequest) {
       console.error('[daily-digest] needle generation failed', err)
       return null
     })
-
-    const external = await generateAllExternalDigests({
-      dateKey: editionKey,
-      recheckQuiet: false,
-      maxAttempts: 24,
-      deadlineMs: startedAt + 200_000,
-    }).catch(err => {
-      console.error('[daily-digest] external digests failed', err)
-      return null
-    })
-
-    const heal = await healDailyLoopEdition({
-      dateKey: editionKey,
-      maxAttempts: 24,
-      deadlineMs: startedAt + 250_000,
-    }).catch(err => {
-      console.error('[daily-digest] daily-loop heal failed', err)
-      return null
-    })
-
-    const wire = await collectMcpWire(editionKey).catch(err => {
-      console.error('[daily-digest] mcp wire failed', err)
-      return null
-    })
-
-    const gaps = await listDailyLoopDeskGaps(editionKey).catch(() => null)
 
     return NextResponse.json({
       ok: true,
@@ -99,10 +63,6 @@ export async function GET(req: NextRequest) {
       needleDateKey: needle?.dateKey ?? null,
       needleRepoCount: needle?.repoCount ?? 0,
       overnight,
-      externalBriefs: external,
-      dailyLoopHeal: heal,
-      dailyLoopGaps: gaps,
-      mcpWire: wire ? { status: wire.status, printed: wire.items.length, total: wire.totalChanges } : null,
     })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Daily digest cron failed'

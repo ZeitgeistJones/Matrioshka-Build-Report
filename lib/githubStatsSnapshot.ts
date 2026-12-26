@@ -313,9 +313,9 @@ async function catchUpSnapshotFromBehindPushes(
 }
 
 /**
- * Homepage path — serve Redis snapshot when fresh. If older than 1h and live
- * pushed_at is ahead, await a short targeted commit rescan (not a full scan).
- * Cold start (no snapshot) still falls back to a live fetch.
+ * Homepage path — serve Redis snapshot when present. Do not block SSR on a
+ * live GitHub catch-up. Cold start (no snapshot / no Redis) uses a cached
+ * GitHub fetch and falls back to baseline repos if that fails.
  */
 export async function loadGitHubStatsForPage(): Promise<{
   stats: GitHubStats | null
@@ -323,27 +323,6 @@ export async function loadGitHubStatsForPage(): Promise<{
 }> {
   const cached = await getGitHubStatsForDisplay()
   if (cached) {
-    const updatedAt = await getGitHubStatsSnapshotUpdatedAt()
-    const age = snapshotAgeMs(updatedAt)
-
-    if (age !== null && age <= SNAPSHOT_PROBE_MS) {
-      return { stats: enrichGitHubStatsPeriodCounts(cached), source: 'snapshot' }
-    }
-
-    try {
-      const livePushes = await fetchTrackableRepoPushes()
-      const behindSlugs = snapshotPushesBehindLive(cached, livePushes)
-      if (behindSlugs.length > 0) {
-        const merged = await catchUpSnapshotFromBehindPushes(cached, livePushes, behindSlugs)
-        return { stats: merged, source: 'live' }
-      }
-      // Probe ok — bump updatedAt so the next hour skips the list API.
-      const r = getRedis()
-      await r.set(SNAPSHOT_UPDATED_AT_KEY, new Date().toISOString())
-    } catch (err) {
-      console.error('[github-snapshot] homepage catch-up probe/scan failed', err)
-    }
-
     return { stats: enrichGitHubStatsPeriodCounts(cached), source: 'snapshot' }
   }
 
@@ -360,6 +339,9 @@ export async function loadGitHubStatsForPage(): Promise<{
       if (existing) {
         return { stats: enrichGitHubStatsPeriodCounts(existing), source: 'snapshot' }
       }
+    }
+    if ((enriched.trackableRepos?.length ?? 0) === 0 && (enriched.repos?.length ?? 0) === 0) {
+      return { stats: null, source: 'none' }
     }
     return { stats: enriched, source: 'live' }
   } catch (err) {

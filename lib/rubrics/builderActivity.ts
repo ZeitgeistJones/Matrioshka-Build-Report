@@ -15,31 +15,25 @@ export const BUILDER_ACTIVITY_SIGNALS: ActivitySignalConfig[] = [
   {
     label: 'totalCommits',
     displayLabel: 'Total commits',
-    weight: 20,
+    weight: 25,
     targets: { '24h': 1, '7d': 2, '30d': 6, '60d': 10 },
   },
   {
     label: 'activeDays',
     displayLabel: 'Active days',
-    weight: 20,
+    weight: 25,
     targets: { '24h': 1, '7d': 2, '30d': 4, '60d': 8 },
-  },
-  {
-    label: 'newRepos',
-    displayLabel: 'New repos created',
-    weight: 20,
-    targets: { '24h': 1, '7d': 1, '30d': 1, '60d': 2 },
   },
   {
     label: 'reposWithCommits',
     displayLabel: 'Repos with commits',
-    weight: 20,
+    weight: 25,
     targets: { '24h': 1, '7d': 1, '30d': 2, '60d': 2 },
   },
   {
     label: 'commitConsistency',
     displayLabel: 'Longest dry spell',
-    weight: 20,
+    weight: 25,
     targets: { '24h': 1.0, '7d': 0.7, '30d': 0.5, '60d': 0.4 },
   },
 ]
@@ -47,7 +41,6 @@ export const BUILDER_ACTIVITY_SIGNALS: ActivitySignalConfig[] = [
 export interface BuilderActivityActuals {
   totalCommits: number
   activeDays: number
-  newRepos: number
   reposWithCommits: number
   /** Longest calendar-day gap without commits in the window (incl. edges). */
   longestInactiveGapDays: number
@@ -111,7 +104,6 @@ export function computeSignalRatio(
   const actualMap: Record<string, number> = {
     totalCommits: actuals.totalCommits,
     activeDays: actuals.activeDays,
-    newRepos: actuals.newRepos,
     reposWithCommits: actuals.reposWithCommits,
   }
   const actual = actualMap[label] ?? 0
@@ -138,13 +130,13 @@ export function computeBuilderActivityScore(
 
 export function builderActivitySummary(pct: number): string {
   if (pct >= 80) {
-    return 'The builder is actively shipping across the ecosystem this period, with frequent commits and consistent work across many repos.'
+    return 'The builder is actively shipping across the two tracked repos this period, with frequent commits and consistent work.'
   }
   if (pct >= 60) {
-    return 'The builder is shipping reliably, with steady commits and healthy repo coverage, though not at peak burst levels.'
+    return 'The builder is shipping reliably on the brain and/or Murmuration, with steady commits, though not at peak burst levels.'
   }
   if (pct >= 40) {
     return 'Builder activity is present but uneven this period — some days and repos see action, but overall shipping pace is moderate.'
   }
-  return "The builder's GitHub activity is light this period, with few commits or active repos relative to typical ecosystem output."
+  return "GitHub activity is light this period, with few commits on the two tracked repos relative to the usual squash-heavy cadence."
 }

@@ -219,7 +219,6 @@ function avg(nums: number[]) {
 interface BuilderInputs {
   commits: number
   activeDays: number
-  newRepos: number
   activeRepos: number
   scannedRepos: number
   periodDays: number
@@ -235,7 +234,6 @@ function builderInputsFromStats(stats: GitHubStats, period: Period, window: 'cur
     return {
       commits: stats.totalCommits30d + stats.totalCommits30_60,
       activeDays: stats.activeDays30d + stats.activeDays30_60,
-      newRepos: stats.newRepos30d + stats.newRepos30_60,
       activeRepos,
       scannedRepos: activityCount,
       periodDays: 60,
@@ -249,7 +247,6 @@ function builderInputsFromStats(stats: GitHubStats, period: Period, window: 'cur
     return {
       commits: window === 'current' ? stats.totalCommits30d : stats.totalCommits30_60,
       activeDays: window === 'current' ? stats.activeDays30d : stats.activeDays30_60,
-      newRepos: window === 'current' ? stats.newRepos30d : stats.newRepos30_60,
       activeRepos,
       scannedRepos: activityCount,
       periodDays: 30,
@@ -263,7 +260,6 @@ function builderInputsFromStats(stats: GitHubStats, period: Period, window: 'cur
     return {
       commits: window === 'current' ? (stats.totalCommits24h ?? 0) : (stats.totalCommits24_48 ?? 0),
       activeDays: window === 'current' ? (stats.activeDays24h ?? 0) : (stats.activeDays24_48 ?? 0),
-      newRepos: window === 'current' ? (stats.newRepos24h ?? 0) : (stats.newRepos24_48 ?? 0),
       activeRepos,
       scannedRepos: activityCount,
       periodDays: 1,
@@ -276,7 +272,6 @@ function builderInputsFromStats(stats: GitHubStats, period: Period, window: 'cur
   return {
     commits: window === 'current' ? stats.totalCommits7d : stats.totalCommits7_14,
     activeDays: window === 'current' ? stats.activeDays7d : stats.activeDays7_14,
-    newRepos: window === 'current' ? stats.newRepos7d : stats.newRepos7_14,
     activeRepos,
     scannedRepos: activityCount,
     periodDays: 7,
@@ -308,7 +303,6 @@ function builderActualsFromInputs(
   return {
     totalCommits: inputs.commits,
     activeDays: inputs.activeDays,
-    newRepos: inputs.newRepos,
     reposWithCommits: inputs.activeRepos,
     longestInactiveGapDays: computeLongestInactiveGapDays(
       activeDayDates,

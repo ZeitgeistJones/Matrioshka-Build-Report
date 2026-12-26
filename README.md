@@ -1,15 +1,28 @@
-# The Build Report
+# Matrioshka Brain Build Report
 
-A plain English look at the clawdbotatg repos, scored and sourced.
+A plain English look at two public GitHub repos — `metavert-io/matrioshka-brain` and `metavert-io/murmuration` — scored and sourced.
+
+This site tracks those two repos only. It does not list or score the rest of the metavert-io org.
 
 ## What it does
 
-- Tracks GitHub activity for clawdbotatg in real time (commits, active days, new repos)
-- Shows rolling builder activity grade, token mechanic grade, and overall composite grade (30d / 7d toggle with trend)
-- Scores every major repo on token mechanic (or shipping leverage) and builder standards
-- Each score is broken into three weighted components, each cited to a public source
-- Wallet connect on Base mainnet for Score/Rescore and burns; full report is open to read (CLAWDGate 10M+ required for Score/Rescore and community context votes)
-- Per-repo Score/Rescore via paid autoscore (0.000008 ETH to receiver-buy-and-burn)
+- Tracks GitHub activity for the brain repo and Murmuration (commits, active days, repos with commits)
+- Shows four Ecosystem Grades: Builder activity, Brain quality, Public leverage, and Evidence standards
+- Scores `matrioshka-brain` on Brain quality and Evidence standards
+- Scores `murmuration` on Public leverage and Evidence standards
+- Each repo score is broken into weighted rubric rows, cited to public sources
+- v1 is readable with no wallet, no paid rescore, and no burn flow
+
+## Scoring
+
+- **Builder activity** — shipping pace across the two fixed repos
+- **Brain quality** — whether the core repo is a real two-speed, evidence-backed, paper-first brain
+- **Public leverage** — whether Murmuration is a real product on the brain's public read API
+- **Evidence standards** — honesty, safety, transparency, architecture alignment, and tests
+
+Launch baseline grades are a fixed Dec 26 snapshot. Live AI scores refresh from cached overnight autoscores when Redis is configured.
+
+This report does not score `$MATRIOSHKA` burns, staking yield, or CLAWD-style holder economics.
 
 ## Setup
 
@@ -20,35 +33,39 @@ cp .env.example .env.local
 npm run dev
 ```
 
+The homepage is built to render even when Redis and `GITHUB_TOKEN` are missing. Live scores and commit counts are better with both configured.
+
 ## Environment variables
 
 | Variable | Required | Description |
 |---|---|---|
 | `GITHUB_TOKEN` | Recommended | GitHub PAT — no scopes needed. Prevents rate limiting. |
-| `UPSTASH_REDIS_REST_URL` | Yes | Upstash Redis URL for admin notes |
-| `UPSTASH_REDIS_REST_TOKEN` | Yes | Upstash Redis token |
-| `ADMIN_PASSWORD` | Yes | Password for /admin page |
-| `ANTHROPIC_API_KEY` | Yes (autoscore) | Claude API key for auto-inferred repo scores |
-| `CRON_SECRET` | Yes (cron) | Random string; Vercel sends it as `Authorization: Bearer …` on daily autoscore cron |
+| `UPSTASH_REDIS_REST_URL` | Recommended | Upstash Redis URL for cached scores, admin notes, and GitHub snapshots |
+| `UPSTASH_REDIS_REST_TOKEN` | Recommended | Upstash Redis token |
+| `ADMIN_PASSWORD` | Yes, for `/admin` | Password for the admin page |
+| `ANTHROPIC_API_KEY` | For autoscore | Claude API key for auto-inferred repo scores |
+| `GEMINI_API_KEY` | For overnight digest | Gemini key for Yesterday's Build and The Needle |
+| `CRON_SECRET` | For cron | Random string; Vercel sends it as `Authorization: Bearer …` on cron routes |
+
+Redis keys use the prefix `matrioshka-build-report:`.
 
 ## Deploy
 
-Push to GitHub, connect to Vercel, add env vars in Vercel dashboard. Auto-deploys on push.
+Push to GitHub, connect to Vercel, add env vars in the Vercel dashboard. Auto-deploys on push.
 
-**Vercel Hobby:** cron jobs may run **once per day** only. This project uses `0 12 * * *` (12:00 UTC daily). Use `/admin` → **Run autoscore now** for immediate scoring (15 repos per run).
+**Vercel Hobby:** cron jobs may run **once per day** only. `npm run build` checks `vercel.json` for that limit.
 
 ## Updating scores
 
-Scores are in `lib/scores.ts`. Edit the rubric rows and verdicts directly. Add changelog entries in the `CHANGELOG` array at the bottom of the file.
+Baseline scores live in `lib/scores.ts`. Rubric weights and the public handbook live in How we score. Add changelog entries in the `CHANGELOG` array at the bottom of `lib/scores.ts`.
 
 ## Stack
 
 - Next.js 14 (App Router)
-- wagmi + viem (Base wallet connect, optional CLAWDGate for context votes, paid scoring)
-- Upstash Redis (admin notes + autoscore cache)
-- GitHub public API (live activity data)
+- Upstash Redis (score cache, admin notes, GitHub snapshot)
+- GitHub public API (activity for the two tracked repos)
 - Vercel (deployment)
 
 ## Disclaimer
 
-Independent community project. Not affiliated with clawdbotatg, Austin Griffith, or any core team. Not financial advice. Scores are interpretive. See /about for full disclaimer.
+Independent community project. Not affiliated with Jon Radoff, Metavert, or the Matrioshka Brain team. Not financial advice. Scores are interpretive. See `/about` for the full disclaimer.

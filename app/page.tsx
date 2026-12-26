@@ -42,15 +42,15 @@ import { getFeaturedOverheardEntry, getOverheardDigest } from '@/lib/overheard'
 import SpottedCard from '@/components/SpottedCard'
 import { getLatestPublished } from '@/lib/spotted'
 import { GradePeriodProvider } from '@/components/GradePeriodContext'
-import { getRescoreBurnStats } from '@/lib/rescoreBurns'
-import { getRescoreSummaries } from '@/lib/rescoreSummaries'
+import { getRescoreSummaries, type RescoreSummaryRecord } from '@/lib/rescoreSummaries'
 import { getBuildBrief } from '@/lib/buildBrief'
 import { isCommunityContextEnabled, getContextSummaryBySlug, buildCommunityPulse } from '@/lib/communityContext'
 import { calcEcosystemPulse } from '@/lib/ecosystemPulse'
 import type { GitHubStats } from '@/lib/github'
 import type { RepoContextSummary } from '@/lib/communityContextTypes'
+import { HOME_FETCH_TIMEOUT_MS, withTimeout } from '@/lib/timeout'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 function degradedBannerMessage(opts: {
   githubUnavailable: boolean
@@ -69,8 +69,9 @@ function degradedBannerMessage(opts: {
 export default async function Home() {
   const communityContextEnabled = isCommunityContextEnabled()
 
+  const baselineSlugs = REPOS.map(r => r.githubSlug)
+
   const [
-    rescoreBurns,
     buildBrief,
     needle,
     overheardEntry,
@@ -83,25 +84,56 @@ export default async function Home() {
     collectionSlugs,
     forceIncludeSet,
     contextSummary,
+    cachedScores,
+    rescoreSummaries,
   ] = await Promise.all([
-    getRescoreBurnStats().catch(() => null),
-    getBuildBrief().catch(() => null),
-    getNeedle().catch(() => null),
-    getFeaturedOverheardEntry().catch(() => null),
-    getOverheardDigest().catch(() => null),
-    getLatestPublished().catch(() => null),
-    loadGitHubStatsForPage().catch(err => {
-      console.error('[home] GitHub stats load failed', err)
-      return { stats: null as GitHubStats | null, source: 'none' as const }
-    }),
-    getGitHubStatsSnapshotUpdatedAt().catch(() => null),
-    getAdminNotes(),
-    getExcludedSlugs(),
-    getAllCollectionSlugs().catch(() => ({ 'cv-related': [] as string[], 'clawd-gated': [] as string[] })),
-    getTrackableForceIncludeSet().catch(() => new Set<string>()),
+    withTimeout(getBuildBrief().catch(() => null), HOME_FETCH_TIMEOUT_MS, null),
+    withTimeout(getNeedle().catch(() => null), HOME_FETCH_TIMEOUT_MS, null),
+    withTimeout(getFeaturedOverheardEntry().catch(() => null), HOME_FETCH_TIMEOUT_MS, null),
+    withTimeout(getOverheardDigest().catch(() => null), HOME_FETCH_TIMEOUT_MS, null),
+    withTimeout(getLatestPublished().catch(() => null), HOME_FETCH_TIMEOUT_MS, null),
+    withTimeout(
+      loadGitHubStatsForPage().catch(err => {
+        console.error('[home] GitHub stats load failed', err)
+        return { stats: null as GitHubStats | null, source: 'none' as const }
+      }),
+      9000,
+      { stats: null as GitHubStats | null, source: 'none' as const },
+    ),
+    withTimeout(getGitHubStatsSnapshotUpdatedAt().catch(() => null), HOME_FETCH_TIMEOUT_MS, null),
+    withTimeout(
+      getAdminNotes().catch(() => ({}) as Record<string, string>),
+      HOME_FETCH_TIMEOUT_MS,
+      {} as Record<string, string>,
+    ),
+    withTimeout(
+      getExcludedSlugs().catch(() => ({}) as Record<string, boolean>),
+      HOME_FETCH_TIMEOUT_MS,
+      {} as Record<string, boolean>,
+    ),
+    withTimeout(
+      getAllCollectionSlugs().catch(() => ({ 'cv-related': [] as string[], 'clawd-gated': [] as string[] })),
+      HOME_FETCH_TIMEOUT_MS,
+      { 'cv-related': [] as string[], 'clawd-gated': [] as string[] },
+    ),
+    withTimeout(getTrackableForceIncludeSet().catch(() => new Set<string>()), HOME_FETCH_TIMEOUT_MS, new Set<string>()),
     communityContextEnabled
-      ? getContextSummaryBySlug().catch(() => ({} as Record<string, RepoContextSummary>))
+      ? withTimeout(
+          getContextSummaryBySlug().catch(() => ({} as Record<string, RepoContextSummary>)),
+          HOME_FETCH_TIMEOUT_MS,
+          {} as Record<string, RepoContextSummary>,
+        )
       : Promise.resolve({} as Record<string, RepoContextSummary>),
+    withTimeout(
+      getCachedAutoScoresResult(baselineSlugs).catch(() => ({ repos: [], cacheReadFailed: true })),
+      HOME_FETCH_TIMEOUT_MS,
+      { repos: [], cacheReadFailed: true },
+    ),
+    withTimeout(
+      getRescoreSummaries(baselineSlugs).catch(() => ({})),
+      HOME_FETCH_TIMEOUT_MS,
+      {} as Record<string, RescoreSummaryRecord>,
+    ),
   ])
 
   const communityPulse = communityContextEnabled ? buildCommunityPulse(contextSummary) : null
@@ -124,9 +156,14 @@ export default async function Home() {
 
   const trackableGithub = stats?.trackableRepos ?? []
   const cacheSlugs = cacheLookupSlugs(REPOS, trackableGithub, excludedSlugs)
-  let autoScoredRaw: Awaited<ReturnType<typeof getCachedAutoScoresResult>>['repos'] = []
-  if (cacheSlugs.length > 0) {
-    const cached = await getCachedAutoScoresResult(cacheSlugs)
+  let autoScoredRaw: Awaited<ReturnType<typeof getCachedAutoScoresResult>>['repos'] = cachedScores.repos
+  if (cachedScores.cacheReadFailed) cacheUnavailable = true
+  if (cacheSlugs.length > 0 && cacheSlugs.some(slug => !baselineSlugs.includes(slug))) {
+    const cached = await withTimeout(
+      getCachedAutoScoresResult(cacheSlugs).catch(() => ({ repos: [], cacheReadFailed: true })),
+      HOME_FETCH_TIMEOUT_MS,
+      { repos: [], cacheReadFailed: true },
+    )
     autoScoredRaw = cached.repos
     if (cached.cacheReadFailed) cacheUnavailable = true
   }
@@ -164,8 +201,6 @@ export default async function Home() {
   const repos: RepoWithLive[] = filterPublicRepos(
     applyExcludedToRepos(reposWithLive, excludedMap),
   )
-
-  const rescoreSummaries = await getRescoreSummaries(repos.map(r => r.githubSlug)).catch(() => ({}))
 
   const githubOrder = stats ? githubSlugOrder(trackableGithub) : []
 
@@ -347,7 +382,6 @@ export default async function Home() {
     <>
       <div style={{ marginBottom: '24px' }}>
         <HomeHeader
-          rescoreBurns={rescoreBurns}
           latestCommitLabel={trackableLastCommit.lastCommitAt ? `Latest commit ${timeAgo(trackableLastCommit.lastCommitAt)}` : null}
           dataAsOfLabel={dataAsOfLabel}
           dataStale={dataStale}
@@ -411,7 +445,6 @@ export default async function Home() {
             ? {
                 commits: stats.totalCommits24h ?? 0,
                 activeDays: stats.activeDays24h ?? 0,
-                newRepos: stats.newRepos24h ?? 0,
               }
             : null
         }
@@ -420,7 +453,6 @@ export default async function Home() {
             ? {
                 commits: stats.totalCommits30d,
                 activeDays: stats.activeDays30d,
-                newRepos: stats.newRepos30d,
               }
             : null
         }
@@ -429,7 +461,6 @@ export default async function Home() {
             ? {
                 commits: stats.totalCommits7d,
                 activeDays: stats.activeDays7d,
-                newRepos: stats.newRepos7d,
               }
             : null
         }
@@ -438,7 +469,6 @@ export default async function Home() {
             ? {
                 commits: stats.totalCommits30d + stats.totalCommits30_60,
                 activeDays: stats.activeDays30d + stats.activeDays30_60,
-                newRepos: stats.newRepos30d + stats.newRepos30_60,
               }
             : null
         }

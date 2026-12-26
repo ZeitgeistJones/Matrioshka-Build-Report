@@ -85,7 +85,6 @@ function builderInputs(stats: GitHubStats, period: Period, window: 'current' | '
     return {
       commits: window === 'current' ? stats.totalCommits30d : stats.totalCommits30_60,
       activeDays: window === 'current' ? stats.activeDays30d : stats.activeDays30_60,
-      newRepos: window === 'current' ? stats.newRepos30d : stats.newRepos30_60,
       activeRepos,
       scannedRepos: activityCount,
     }
@@ -94,7 +93,6 @@ function builderInputs(stats: GitHubStats, period: Period, window: 'current' | '
     return {
       commits: window === 'current' ? (stats.totalCommits24h ?? 0) : (stats.totalCommits24_48 ?? 0),
       activeDays: window === 'current' ? (stats.activeDays24h ?? 0) : (stats.activeDays24_48 ?? 0),
-      newRepos: window === 'current' ? (stats.newRepos24h ?? 0) : (stats.newRepos24_48 ?? 0),
       activeRepos,
       scannedRepos: activityCount,
     }
@@ -102,7 +100,6 @@ function builderInputs(stats: GitHubStats, period: Period, window: 'current' | '
   return {
     commits: window === 'current' ? stats.totalCommits7d : stats.totalCommits7_14,
     activeDays: window === 'current' ? stats.activeDays7d : stats.activeDays7_14,
-    newRepos: window === 'current' ? stats.newRepos7d : stats.newRepos7_14,
     activeRepos,
     scannedRepos: activityCount,
   }
@@ -141,9 +138,7 @@ export function buildBuilderTrendExplanation(
     bullets.push(`Most visible work came from ${formatRepoLeaders(topNow, 2)}.`)
   }
 
-  if (current.newRepos > prior.newRepos && current.newRepos > 0 && bullets.length < 4) {
-    bullets.push('New projects joined the active set — the footprint is widening.')
-  } else if (trend === 'down' && bullets.length < 4) {
+  if (trend === 'down' && bullets.length < 4) {
     const topPrior = topReposByCommits(stats, repos, period, 'prior', 2)
     if (topPrior.length) {
       bullets.push(`The prior window was busier around ${formatRepoLeaders(topPrior, 2)}.`)
@@ -254,7 +249,7 @@ export function buildTokenMechanicTrendExplanation(
   if (rubricNow != null && rubricPrior != null && rubricNow !== rubricPrior && bullets.length < 4) {
     const dir = rubricNow > rubricPrior ? 'stronger' : 'weaker'
     bullets.push(
-      `The projects that moved this window score ${dir} on how well they serve holders than the ones that moved before.`,
+      `The projects that moved this window score ${dir} on Brain quality than the ones that moved before.`,
     )
   }
 
@@ -274,7 +269,7 @@ export function buildTokenMechanicTrendExplanation(
   const trendLabel = formatTrendDelta(pct, priorPct, period)
   const headline =
     trend === 'up'
-      ? `Brain quality improved (${trendLabel}) — the busiest projects score better on how they serve holders.`
+      ? `Brain quality improved (${trendLabel}) — the busiest work scores better on the brain-quality rubric.`
       : trend === 'down'
         ? `Brain quality dipped (${trendLabel}) — more of the visible work landed on weaker brain-repo projects.`
         : `Brain quality held steady (${trendLabel}) — similar quality where work happened.`
@@ -340,7 +335,7 @@ export function buildIntegrityTrendExplanation(
   ).length
 
   if ((highNow > highPrior || lowNow < lowPrior) && bullets.length < 4) {
-    bullets.push('More of the active set is landing on projects that keep their promises to holders.')
+    bullets.push('More of the active set is landing on projects with stronger evidence standards.')
   } else if ((lowNow > lowPrior || highNow < highPrior) && bullets.length < 4) {
     bullets.push('More of the visible work shifted toward projects with weaker safety and testing scores.')
   }

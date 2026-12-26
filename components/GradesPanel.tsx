@@ -43,10 +43,10 @@ interface Props {
   integrityGrade30: IntegrityGrade | null
   integrityGrade7: IntegrityGrade | null
   integrityGrade60: IntegrityGrade | null
-  stats24h: { commits: number; activeDays: number; newRepos: number } | null
-  stats30d: { commits: number; activeDays: number; newRepos: number } | null
-  stats7d: { commits: number; activeDays: number; newRepos: number } | null
-  stats60d: { commits: number; activeDays: number; newRepos: number } | null
+  stats24h: { commits: number; activeDays: number } | null
+  stats30d: { commits: number; activeDays: number } | null
+  stats7d: { commits: number; activeDays: number } | null
+  stats60d: { commits: number; activeDays: number } | null
   digestCards: DailyDigestCards | null
   githubStats?: GitHubStats | null
   repos?: Repo[]
@@ -574,7 +574,6 @@ export default function GradesPanel({
       <>
         {statSpan(`${stats.commits} commits`)}
         {statSpan(`${stats.activeDays} active days`)}
-        {statSpan(`${stats.newRepos} new repos`)}
         {statSpan(builderActivityGradeFootnote(), true)}
       </>
     ),

@@ -36,7 +36,7 @@ export interface OverallGradeContext {
   builderIntegrityDistribution: LetterBucketDistribution
   dominantTags: { tag: Tag; count: number }[]
   mostActiveRepos: { name: string; commits: number }[]
-  builderStats: { commits: number; activeDays: number; newRepos: number } | null
+  builderStats: { commits: number; activeDays: number } | null
 }
 
 const NOMINAL_WEIGHTS = {
@@ -182,24 +182,20 @@ export function buildOverallGradeContext(
       ? {
           commits: stats.totalCommits24h ?? 0,
           activeDays: stats.activeDays24h ?? 0,
-          newRepos: stats.newRepos24h ?? 0,
         }
       : period === '7d'
       ? {
           commits: stats.totalCommits7d,
           activeDays: stats.activeDays7d,
-          newRepos: stats.newRepos7d,
         }
       : period === '30d'
         ? {
             commits: stats.totalCommits30d,
             activeDays: stats.activeDays30d,
-            newRepos: stats.newRepos30d,
           }
         : {
             commits: stats.totalCommits30d + stats.totalCommits30_60,
             activeDays: stats.activeDays30d + stats.activeDays30_60,
-            newRepos: stats.newRepos30d + stats.newRepos30_60,
           }
     : null
 

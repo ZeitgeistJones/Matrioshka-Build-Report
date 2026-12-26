@@ -86,10 +86,10 @@ function buildFallbackNeedle(
           : `, plus ${names.length - 1} other repos`
     const text =
       `${lead}${rest} got a fresh overnight score. ` +
-      `Biggest holder signal: grades moved where the work actually changed the read — not just commit noise.`
+      `Biggest signal: grades moved where the work actually changed the read — not just commit noise.`
     const textNormie =
       `${lead}${rest} got a fresh overnight score. ` +
-      `That means the scoreboard changed for holders for real, not just because someone pushed code.`
+      `That means the scoreboard changed for real, not just because someone pushed code.`
     return { text, textNormie }
   }
 
@@ -103,10 +103,10 @@ function buildFallbackNeedle(
         : `, plus ${activity.length - 1} other projects`
   const text =
     `${lead}${rest} shipped overnight. ` +
-    `Holder takeaway: watch whether that work shows up in apps, locks, or public leverage — grades refresh on the overnight pass.`
+    `Watch whether that work shows up in Brain quality, Public leverage, or Evidence standards — grades refresh on the overnight pass.`
   const textNormie =
     `${lead}${rest} got updates overnight. ` +
-    `For holders: look for work that helps apps, burns/locks, or the tools that make shipping those things faster.`
+    `Look for work that strengthens the brain, the public read API, or the evidence behind the numbers.`
   return { text, textNormie }
 }
 
@@ -169,7 +169,7 @@ function sanitizeNeedleData(data: NeedleData): NeedleData {
       !textNormie ||
       data.source === 'fallback' ||
       textNormie.includes('got a fresh overnight score') ||
-      textNormie.includes('That means the scoreboard changed for holders for real')
+      textNormie.includes('That means the scoreboard changed for real')
     if (normieIsFallback) textNormie = split.plain
   }
 

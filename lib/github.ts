@@ -7,6 +7,8 @@ import { GITHUB_OWNER, TRACKED_REPO_SLUGS } from './project'
 
 const GITHUB_ORG = GITHUB_OWNER
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN
+const GITHUB_FETCH_TIMEOUT_MS = 4000
+const GITHUB_REVALIDATE_SEC = 300
 
 const PRIORITY_SLUGS = Array.from(new Set(REPOS.map(r => r.githubSlug)))
 
@@ -19,21 +21,22 @@ async function ghFetch(path: string, options?: { fresh?: boolean }): Promise<any
 
   const cacheOpts = options?.fresh
     ? { cache: 'no-store' as const }
-    : { next: { revalidate: 3600, tags: ['github-stats'] as string[] } }
+    : { next: { revalidate: GITHUB_REVALIDATE_SEC, tags: ['github-stats'] as string[] } }
 
-  let res = await fetch(`https://api.github.com${path}`, {
-    headers,
-    ...cacheOpts,
-  })
+  const doFetch = (hdrs: Record<string, string>) =>
+    fetch(`https://api.github.com${path}`, {
+      headers: hdrs,
+      signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
+      ...cacheOpts,
+    })
 
-  // Bad/expired GITHUB_TOKEN → 401 even on public repos. Retry anonymously.
+  let res = await doFetch(headers)
+
+  // Bad/expired GITHUB_TOKEN → 401 even on public repos. Retry anonymously once.
   if (res.status === 401 && token) {
     console.warn(`[github] 401 with GITHUB_TOKEN for ${path}; retrying without auth`)
     const { Authorization: _drop, ...anonHeaders } = headers
-    res = await fetch(`https://api.github.com${path}`, {
-      headers: anonHeaders,
-      ...cacheOpts,
-    })
+    res = await doFetch(anonHeaders)
   }
 
   if (!res.ok) {
@@ -519,25 +522,37 @@ export async function refreshReposCommitActivity(
   const repoActivity: Record<string, RepoActivity> = {}
   let rateLimited = false
 
-  for (const slug of slugs) {
-    if (!slug) continue
-    try {
-      const commits = await ghFetch(
-        `/repos/${GITHUB_ORG}/${slug}/commits?since=${since60}&per_page=100`,
-        { fresh },
-      )
-      if (!Array.isArray(commits)) continue
-      const pushedAt =
-        options?.pushedAtBySlug?.get(slug) ??
-        commits[0]?.commit?.author?.date ??
-        new Date().toISOString()
-      repoActivity[slug] = buildRepoActivityFromCommits(slug, commits, pushedAt)
-    } catch (err: unknown) {
-      if (err instanceof Error && err.message === 'rate_limited') {
-        rateLimited = true
-        break
+  const uniqueSlugs = slugs.filter(Boolean)
+  const results = await Promise.all(
+    uniqueSlugs.map(async slug => {
+      try {
+        const commits = await ghFetch(
+          `/repos/${GITHUB_ORG}/${slug}/commits?since=${since60}&per_page=100`,
+          { fresh },
+        )
+        if (!Array.isArray(commits)) return { slug, activity: null as RepoActivity | null, rateLimited: false }
+        const pushedAt =
+          options?.pushedAtBySlug?.get(slug) ??
+          commits[0]?.commit?.author?.date ??
+          new Date().toISOString()
+        return {
+          slug,
+          activity: buildRepoActivityFromCommits(slug, commits, pushedAt),
+          rateLimited: false,
+        }
+      } catch (err: unknown) {
+        return {
+          slug,
+          activity: null as RepoActivity | null,
+          rateLimited: err instanceof Error && err.message === 'rate_limited',
+        }
       }
-    }
+    }),
+  )
+
+  for (const row of results) {
+    if (row.rateLimited) rateLimited = true
+    if (row.activity) repoActivity[row.slug] = row.activity
   }
 
   return { repoActivity, rateLimited }
@@ -547,16 +562,19 @@ export async function getGitHubStats(options?: { fresh?: boolean }): Promise<Git
   const since60 = new Date(Date.now() - 60 * 86400000).toISOString()
   const fresh = options?.fresh ?? false
 
-  const repos: any[] = []
-  for (const slug of TRACKED_REPO_SLUGS) {
-    try {
-      const repo = await ghFetch(`/repos/${GITHUB_ORG}/${slug}`, { fresh })
-      if (repo?.name) repos.push(repo)
-    } catch (err: unknown) {
-      if (err instanceof Error && err.message === 'rate_limited') throw err
-      console.error(`[github] tracked repo fetch failed for ${slug}:`, err)
-    }
-  }
+  const repoFetches = await Promise.all(
+    TRACKED_REPO_SLUGS.map(async slug => {
+      try {
+        const repo = await ghFetch(`/repos/${GITHUB_ORG}/${slug}`, { fresh })
+        return repo?.name ? repo : null
+      } catch (err: unknown) {
+        if (err instanceof Error && err.message === 'rate_limited') throw err
+        console.error(`[github] tracked repo fetch failed for ${slug}:`, err)
+        return null
+      }
+    }),
+  )
+  const repos: any[] = repoFetches.filter(Boolean)
 
   const totalRepos = repos.length
   const newRepos30d = repos.filter(r => isWithinDays(r.created_at, 30)).length
@@ -619,78 +637,95 @@ export async function getGitHubStats(options?: { fresh?: boolean }): Promise<Git
     (a, b) => new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime(),
   )
 
-  for (const repo of reposToScan) {
-    try {
-      const commits = await ghFetch(`/repos/${GITHUB_ORG}/${repo.name}/commits?since=${since60}&per_page=100`, { fresh })
-
-      const c24 = commits.filter((c: any) => isWithinHours(c.commit.author.date, 24))
-      const c24_48 = commits.filter((c: any) => isInHourRange(c.commit.author.date, 24, 48))
-      const c30 = commits.filter((c: any) => isWithinDays(c.commit.author.date, 30))
-      const c7 = commits.filter((c: any) => isWithinDays(c.commit.author.date, 7))
-      const c7_14 = commits.filter((c: any) => isInDayRange(c.commit.author.date, 7, 14))
-      const c30_60 = commits.filter((c: any) => isInDayRange(c.commit.author.date, 30, 60))
-
-      // Force-included noise repos get per-repo stats but are excluded from ecosystem aggregates.
-      const countsTowardEcosystem = includeInActivityScan(repo.name)
-
-      if (countsTowardEcosystem) {
-        totalCommits24h += c24.length
-        totalCommits24_48 += c24_48.length
-        totalCommits30d += c30.length
-        totalCommits7d += c7.length
-        totalCommits7_14 += c7_14.length
-        totalCommits30_60 += c30_60.length
-
-        c24.forEach((c: any) => {
-          activeDaySet24.add(c.commit.author.date.slice(0, 10))
-        })
-
-        c24_48.forEach((c: any) => {
-          activeDaySet24_48.add(c.commit.author.date.slice(0, 10))
-        })
-
-        c30.forEach((c: any) => {
-          activeDaySet30.add(c.commit.author.date.slice(0, 10))
-          if (!lastCommitAt || c.commit.author.date > lastCommitAt) {
-            lastCommitAt = c.commit.author.date
-            lastCommitRepo = repo.name
-          }
-        })
-
-        c7.forEach((c: any) => {
-          activeDaySet7.add(c.commit.author.date.slice(0, 10))
-        })
-
-        c7_14.forEach((c: any) => {
-          activeDaySet7_14.add(c.commit.author.date.slice(0, 10))
-        })
-
-        c30_60.forEach((c: any) => {
-          activeDaySet30_60.add(c.commit.author.date.slice(0, 10))
-        })
+  const scanResults = await Promise.all(
+    reposToScan.map(async repo => {
+      try {
+        const commits = await ghFetch(
+          `/repos/${GITHUB_ORG}/${repo.name}/commits?since=${since60}&per_page=100`,
+          { fresh },
+        )
+        return { repo, commits: Array.isArray(commits) ? commits : [], rateLimited: false }
+      } catch (err: unknown) {
+        return {
+          repo,
+          commits: null as any[] | null,
+          rateLimited: err instanceof Error && err.message === 'rate_limited',
+        }
       }
+    }),
+  )
 
-      repoActivity[repo.name] = {
-        slug: repo.name,
-        commits24h: c24.length,
-        commits24_48: c24_48.length,
-        commits30d: c30.length,
-        commits7d: c7.length,
-        commits7_14: c7_14.length,
-        commits30_60: c30_60.length,
-        commitTimestamps: commits.map((c: { commit: { author: { date: string } } }) => c.commit.author.date),
-        recentCommits: parseRecentCommits(commits),
-        lastCommitAt: commits[0]?.commit?.author?.date ?? null,
-        pushedAt: repo.pushed_at,
-        isActive: c30.length > 0,
-        commitsScanned: true,
-        commitsCapped: commits.length >= COMMIT_CAP,
-      }
-    } catch (err: any) {
-      if (err.message === 'rate_limited') {
-        rateLimited = true
-        break
-      }
+  for (const row of scanResults) {
+    if (row.rateLimited) {
+      rateLimited = true
+      continue
+    }
+    if (!row.commits) continue
+    const repo = row.repo
+    const commits = row.commits
+
+    const c24 = commits.filter((c: any) => isWithinHours(c.commit.author.date, 24))
+    const c24_48 = commits.filter((c: any) => isInHourRange(c.commit.author.date, 24, 48))
+    const c30 = commits.filter((c: any) => isWithinDays(c.commit.author.date, 30))
+    const c7 = commits.filter((c: any) => isWithinDays(c.commit.author.date, 7))
+    const c7_14 = commits.filter((c: any) => isInDayRange(c.commit.author.date, 7, 14))
+    const c30_60 = commits.filter((c: any) => isInDayRange(c.commit.author.date, 30, 60))
+
+    // Force-included noise repos get per-repo stats but are excluded from ecosystem aggregates.
+    const countsTowardEcosystem = includeInActivityScan(repo.name)
+
+    if (countsTowardEcosystem) {
+      totalCommits24h += c24.length
+      totalCommits24_48 += c24_48.length
+      totalCommits30d += c30.length
+      totalCommits7d += c7.length
+      totalCommits7_14 += c7_14.length
+      totalCommits30_60 += c30_60.length
+
+      c24.forEach((c: any) => {
+        activeDaySet24.add(c.commit.author.date.slice(0, 10))
+      })
+
+      c24_48.forEach((c: any) => {
+        activeDaySet24_48.add(c.commit.author.date.slice(0, 10))
+      })
+
+      c30.forEach((c: any) => {
+        activeDaySet30.add(c.commit.author.date.slice(0, 10))
+        if (!lastCommitAt || c.commit.author.date > lastCommitAt) {
+          lastCommitAt = c.commit.author.date
+          lastCommitRepo = repo.name
+        }
+      })
+
+      c7.forEach((c: any) => {
+        activeDaySet7.add(c.commit.author.date.slice(0, 10))
+      })
+
+      c7_14.forEach((c: any) => {
+        activeDaySet7_14.add(c.commit.author.date.slice(0, 10))
+      })
+
+      c30_60.forEach((c: any) => {
+        activeDaySet30_60.add(c.commit.author.date.slice(0, 10))
+      })
+    }
+
+    repoActivity[repo.name] = {
+      slug: repo.name,
+      commits24h: c24.length,
+      commits24_48: c24_48.length,
+      commits30d: c30.length,
+      commits7d: c7.length,
+      commits7_14: c7_14.length,
+      commits30_60: c30_60.length,
+      commitTimestamps: commits.map((c: { commit: { author: { date: string } } }) => c.commit.author.date),
+      recentCommits: parseRecentCommits(commits),
+      lastCommitAt: commits[0]?.commit?.author?.date ?? null,
+      pushedAt: repo.pushed_at,
+      isActive: c30.length > 0,
+      commitsScanned: true,
+      commitsCapped: commits.length >= COMMIT_CAP,
     }
   }
 
@@ -858,15 +893,18 @@ export async function fetchRepoEvidence(
 
     const cacheOpts = options?.fresh
       ? { cache: 'no-store' as const }
-      : { next: { revalidate: 3600, tags: ['github-stats'] as string[] } }
+      : { next: { revalidate: GITHUB_REVALIDATE_SEC, tags: ['github-stats'] as string[] } }
 
+    const timeout = { signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS) }
     const [readmeRes, contentsRes] = await Promise.all([
       fetch(`https://api.github.com/repos/${GITHUB_ORG}/${slug}/readme`, {
         headers: { ...authHeaders, Accept: 'application/vnd.github.raw+json' },
+        ...timeout,
         ...cacheOpts,
       }),
       fetch(`https://api.github.com/repos/${GITHUB_ORG}/${slug}/contents/`, {
         headers: { ...authHeaders, Accept: 'application/vnd.github.v3+json' },
+        ...timeout,
         ...cacheOpts,
       }),
     ])
@@ -889,6 +927,7 @@ export async function fetchRepoEvidence(
       `https://api.github.com/repos/${GITHUB_ORG}/${slug}/contents/.github/workflows`,
       {
         headers: { ...authHeaders, Accept: 'application/vnd.github.v3+json' },
+        signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
         ...cacheOpts,
       },
     )
@@ -959,22 +998,28 @@ export type TrackableRepoPush = {
 export async function fetchTrackableRepoPushes(): Promise<Map<string, TrackableRepoPush>> {
   const forceInclude = await getTrackableForceIncludeSet()
   const map = new Map<string, TrackableRepoPush>()
-  for (const slug of TRACKED_REPO_SLUGS) {
-    try {
-      const repo = await ghFetch(`/repos/${GITHUB_ORG}/${slug}`, { fresh: true })
-      if (!repo?.name || shouldSkipRepo(repo.name, { forceInclude })) continue
-      map.set(repo.name, {
-        pushedAt: repo.pushed_at,
-        createdAt: repo.created_at,
-        description: repo.description ?? null,
-        language: repo.language ?? null,
-        archived: Boolean(repo.archived),
-        isFork: Boolean(repo.fork),
-      })
-    } catch (err: unknown) {
-      if (err instanceof Error && err.message === 'rate_limited') throw err
-      console.error(`[github] trackable push fetch failed for ${slug}:`, err)
-    }
+  const fetched = await Promise.all(
+    TRACKED_REPO_SLUGS.map(async slug => {
+      try {
+        const repo = await ghFetch(`/repos/${GITHUB_ORG}/${slug}`, { fresh: true })
+        return repo
+      } catch (err: unknown) {
+        if (err instanceof Error && err.message === 'rate_limited') throw err
+        console.error(`[github] trackable push fetch failed for ${slug}:`, err)
+        return null
+      }
+    }),
+  )
+  for (const repo of fetched) {
+    if (!repo?.name || shouldSkipRepo(repo.name, { forceInclude })) continue
+    map.set(repo.name, {
+      pushedAt: repo.pushed_at,
+      createdAt: repo.created_at,
+      description: repo.description ?? null,
+      language: repo.language ?? null,
+      archived: Boolean(repo.archived),
+      isFork: Boolean(repo.fork),
+    })
   }
 
   return map
@@ -1048,12 +1093,14 @@ export async function fetchReadmeHead(slug: string, maxChars = 2000): Promise<st
   let res = await fetch(`https://api.github.com/repos/${GITHUB_ORG}/${slug}/readme`, {
     headers,
     cache: 'no-store',
+    signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
   })
   if (res.status === 401 && token) {
     const { Authorization: _drop, ...anon } = headers
     res = await fetch(`https://api.github.com/repos/${GITHUB_ORG}/${slug}/readme`, {
       headers: anon,
       cache: 'no-store',
+      signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
     })
   }
   if (res.status === 403 || res.status === 429) throw new Error('rate_limited')

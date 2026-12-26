@@ -78,7 +78,7 @@ export function dominantRepoSentence(
   }
 
   if (kind === 'holder') {
-    return `Holder-facing work was spread across several projects, led by ${names}.`
+    return `Brain-repo work was spread across several projects, led by ${names}.`
   }
   if (kind === 'standards') {
     return `Work was spread across several projects, led by ${names}.`
@@ -228,7 +228,7 @@ function commitMixInsight(
 export function builderCardFace(
   grade: BuilderGrade,
   period: Period,
-  stats?: { commits: number; activeDays: number; newRepos: number } | null,
+  stats?: { commits: number; activeDays: number } | null,
 ): GradeCardFace {
   const hook = builderHook(grade.pct, grade.letter, grade.trend)
   const insights: string[] = []
@@ -238,9 +238,7 @@ export function builderCardFace(
 
   insights.push(...signalInsights(grade.signals))
 
-  if (stats && stats.newRepos >= 3 && insights.length < 2) {
-    insights.push(`${stats.newRepos} new repos spun up — ecosystem footprint is expanding.`)
-  } else if (stats && stats.activeDays >= 25 && insights.length < 2) {
+  if (stats && stats.activeDays >= 25 && insights.length < 2) {
     insights.push(`Active ${stats.activeDays} of ${period === '24h' ? 1 : period === '7d' ? 7 : period === '30d' ? 30 : 60} days in this window.`)
   }
 
@@ -315,7 +313,7 @@ function weakestIntegritySignal(grade: IntegrityGrade): string | null {
 export function builderCardLayman(
   grade: BuilderGrade,
   period: Period,
-  stats?: { commits: number; activeDays: number; newRepos: number } | null,
+  stats?: { commits: number; activeDays: number } | null,
   githubStats?: GitHubStats | null,
   repos?: Repo[],
 ): string {
@@ -334,7 +332,7 @@ export function builderCardLayman(
   if (period === '60d') {
     base =
       tier === 'top'
-        ? `Over the last two months, Matrioshka Brain has kept a strong shipping rhythm across many projects. Sustained output like this is what holders usually want to see.`
+        ? `Over the last two months, Matrioshka Brain has kept a strong shipping rhythm across the two tracked repos.`
         : tier === 'solid'
           ? `Across the last two months, work has landed steadily — not a single sprint, but a dependable build cadence.`
           : tier === 'mixed'
@@ -369,7 +367,7 @@ export function builderCardLayman(
   } else {
     base =
       tier === 'top'
-        ? `This month, Matrioshka Brain has been shipping almost daily across a wide set of projects — momentum like this usually means holders are seeing real movement.`
+        ? `This month, Matrioshka Brain has been shipping almost daily across the tracked repos — a steady stream of real updates.`
         : tier === 'solid'
           ? `This month, work has landed regularly across several projects — steady and reliable, if not a peak burst.`
           : tier === 'mixed'
@@ -412,11 +410,11 @@ export function economicCardLayman(
   if (period === '60d') {
     base =
       tier === 'top'
-        ? `Over two months, the projects that serve holders directly have looked economically sound where the work actually happened.`
+        ? `Over two months, the brain repo has looked solid on Brain quality where the work actually happened.`
         : tier === 'solid'
           ? `Across two months, brain-repo projects are holding up — solid mechanics, with room to sharpen the story.`
           : tier === 'mixed'
-            ? `The two-month holder-economics picture is mixed: strong spots and weak spots, depending on where commits landed.`
+            ? `The two-month Brain quality picture is mixed: strong spots and weak spots, depending on where commits landed.`
             : `Over two months, much of the meaningful work did not concentrate on the brain-repo projects we score hardest.`
     return `${base} ${trendFlavor(grade.trend, 'brain quality', period)}`
   }
@@ -426,14 +424,14 @@ export function economicCardLayman(
       tier === 'top'
         ? `In the last day, the brain-repo work that did ship scored well on how it serves the community.`
         : tier === 'solid'
-          ? `Yesterday's brain-repo updates look reasonably sound — not perfect, but aligned with what holders expect.`
+          ? `Yesterday's brain-repo updates look reasonably sound — not perfect, but aligned with the stated architecture.`
           : tier === 'mixed'
-            ? `The last day did not give a clean holder-economics story — a little activity, but not a clear win.`
+            ? `The last day did not give a clean Brain quality story — a little activity, but not a clear win.`
             : `In the last 24 hours, brain-repo projects did not put their best foot forward where we could see it.`
   } else if (period === '7d') {
     base =
       tier === 'top'
-        ? `This week, apps and locks that serve holders look healthy where commits actually landed.`
+        ? `This week, the brain repo looks healthy where commits actually landed.`
         : tier === 'solid'
           ? `This week, brain quality are in decent shape — good enough to trust, with polish still available.`
           : tier === 'mixed'
@@ -442,11 +440,11 @@ export function economicCardLayman(
   } else {
     base =
       tier === 'top'
-        ? `This month, brain-repo projects look strong where the builder spent time — economics align with what holders are told.`
+        ? `This month, the brain repo looks strong where the builder spent time — the work matches the public architecture story.`
         : tier === 'solid'
           ? `This month, brain quality are holding up well, with a little room to sharpen how projects serve the community.`
           : tier === 'mixed'
-            ? `This month, the holder-economics picture is uneven — effort landed in different quality buckets.`
+            ? `This month, the Brain quality picture is uneven — effort landed in different quality buckets.`
             : `This month, much of the work we can see did not concentrate on brain-repo projects.`
   }
 
@@ -491,42 +489,42 @@ export function shippingLeverageCardLayman(
   if (period === '60d') {
     base =
       tier === 'top'
-        ? `Over two months, the infrastructure and tooling the builder leans on has strongly multiplied the ability to ship things holders benefit from.`
+        ? `Over two months, Murmuration has strongly shown that the brain's public read API can carry a real product.`
         : tier === 'solid'
-          ? `Across two months, the behind-the-scenes tooling is doing real work — a solid path from infrastructure to holder value.`
+          ? `Across two months, Murmuration is doing real work on the brain's public read API.`
           : tier === 'mixed'
             ? `The two-month shipping-leverage picture is mixed: some tooling clearly speeds up brain-repo work, some is harder to connect.`
-            : `Over two months, much of the infrastructure work is hard to tie back to a clear path to holder value.`
+            : `Over two months, much of the Murmuration work is hard to tie back to a clear public-API payoff.`
     return `${base} ${trendFlavor(grade.trend, 'public leverage', period)}`
   }
 
   if (period === '24h') {
     base =
       tier === 'top'
-        ? `In the last day, the tooling work that shipped clearly strengthens the builder's ability to deliver for holders.`
+        ? `In the last day, Murmuration work that shipped clearly strengthens the public read API story.`
         : tier === 'solid'
-          ? `Yesterday's behind-the-scenes work looks useful — it supports the apps holders actually touch.`
+          ? `Yesterday's Murmuration work looks useful — it supports the public product built on the brain.`
           : tier === 'mixed'
             ? `The last day gave a mixed shipping-leverage read — some useful tooling, some hard to place.`
-            : `In the last 24 hours, the infrastructure work we could see did not show an obvious path to holder value.`
+            : `In the last 24 hours, the Murmuration work we could see did not show an obvious public-leverage payoff.`
   } else if (period === '7d') {
     base =
       tier === 'top'
         ? `This week, the infrastructure and tooling that moved clearly multiplies how fast brain-repo apps can ship.`
         : tier === 'solid'
-          ? `This week, behind-the-scenes tooling is pulling its weight — a decent path toward holder value.`
+          ? `This week, Murmuration is pulling its weight as a product on the brain's read API.`
           : tier === 'mixed'
             ? `This week, public leverage is split: some tooling speeds things up, some is unclear.`
-            : `This week, most infrastructure work was hard to connect to a clear holder-value payoff.`
+            : `This week, most Murmuration work was hard to connect to a clear public-leverage payoff.`
   } else {
     base =
       tier === 'top'
-        ? `This month, the tooling the builder relies on is strongly multiplying the ability to ship what holders benefit from.`
+        ? `This month, Murmuration is strongly showing that the brain's public read API can carry a real product.`
         : tier === 'solid'
-          ? `This month, behind-the-scenes work is holding up well as a path to holder value.`
+          ? `This month, Murmuration work is holding up well as a public product on the brain.`
           : tier === 'mixed'
             ? `This month, the shipping-leverage picture is uneven — some tooling clearly helps, some does not.`
-            : `This month, a lot of infrastructure work did not show a clear path to holder value.`
+            : `This month, a lot of Murmuration work did not show a clear public-leverage payoff.`
   }
 
   const leaders = githubStats
@@ -631,32 +629,28 @@ export function digestMissingPeriodCards(
 export function builderWindowStatsFromGitHub(
   stats: GitHubStats,
   period: Period,
-): { commits: number; activeDays: number; newRepos: number } {
+): { commits: number; activeDays: number } {
   if (period === '24h') {
     return {
       commits: stats.totalCommits24h ?? 0,
       activeDays: stats.activeDays24h ?? 0,
-      newRepos: stats.newRepos24h ?? 0,
     }
   }
   if (period === '7d') {
     return {
       commits: stats.totalCommits7d,
       activeDays: stats.activeDays7d,
-      newRepos: stats.newRepos7d,
     }
   }
   if (period === '30d') {
     return {
       commits: stats.totalCommits30d,
       activeDays: stats.activeDays30d,
-      newRepos: stats.newRepos30d,
     }
   }
   return {
     commits: stats.totalCommits30d + stats.totalCommits30_60,
     activeDays: stats.activeDays30d + stats.activeDays30_60,
-    newRepos: stats.newRepos30d + stats.newRepos30_60,
   }
 }
 

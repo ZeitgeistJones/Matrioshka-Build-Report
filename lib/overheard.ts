@@ -1,10 +1,8 @@
 import { getRedis } from '@/lib/redis'
 import {
   getPublishedMentions,
-  updateMentionEntry,
   type OverheardEntry,
 } from '@/lib/podcastMentions'
-import { rewriteOverheardWriteupNormie } from '@/lib/overheardWriteup'
 import { REPOS } from '@/lib/scores'
 
 const OVERHEARD_DIGEST_KEY_PREFIX = 'matrioshka-build-report:overheard-digest:'
@@ -52,16 +50,13 @@ function buildDigestFromPublished(published: OverheardEntry[]): OverheardDigest 
 }
 
 export async function getFeaturedOverheardEntry(): Promise<OverheardEntry | null> {
-  const published = await getMentionsPublishedLast24h()
-  const featured = published[0] ?? null
-  if (!featured) return null
-  if (featured.writeupNormie?.trim() || !featured.writeup.trim()) return featured
-
-  const writeupNormie = await rewriteOverheardWriteupNormie(featured)
-  if (!writeupNormie) return featured
-
-  await updateMentionEntry(featured.id, { writeupNormie }).catch(() => false)
-  return { ...featured, writeupNormie }
+  try {
+    const published = await getMentionsPublishedLast24h()
+    return published[0] ?? null
+  } catch (err) {
+    console.error('[overheard] featured entry read failed', err)
+    return null
+  }
 }
 
 export async function getOverheardDigest(): Promise<OverheardDigest | null> {
@@ -73,8 +68,13 @@ export async function getOverheardDigest(): Promise<OverheardDigest | null> {
   } catch {
     // fall through to live build
   }
-  const published = await getMentionsPublishedLast24h()
-  return buildDigestFromPublished(published)
+  try {
+    const published = await getMentionsPublishedLast24h()
+    return buildDigestFromPublished(published)
+  } catch (err) {
+    console.error('[overheard] digest fallback failed', err)
+    return null
+  }
 }
 
 /** Refresh cached digest footer after publish (cron-compatible). */

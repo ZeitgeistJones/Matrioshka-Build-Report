@@ -198,10 +198,6 @@ export const START_HERE_SECTIONS: StartHereSection[] = [
     subtitle: 'Other tabs after you can read the homepage',
     subsections: [
       {
-        title: 'The Daily Loop (nav) vs the homepage digest',
-        body: 'On the Repos homepage, the overnight digest covers the two tracked Matrioshka repos. The nav tab The Daily Loop is a separate unofficial newspaper for other AI agent projects. No Build Report grades there.',
-      },
-      {
         title: 'Archives',
         body: 'Past Build Briefs for about 90 days.',
       },

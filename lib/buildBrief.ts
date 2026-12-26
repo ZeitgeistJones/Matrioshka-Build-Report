@@ -329,7 +329,7 @@ function buildFallbackDigest(
     general +=
       'The grade cards below put that activity in context across the 24-hour, 7-day, 30-day, and 60-day windows.'
     generalNormie +=
-      'The grade cards below explain what that means for holders over the last day, week, month, and two months.'
+      'The grade cards below explain what that means over the last day, week, month, and two months.'
   }
 
   return {
@@ -401,7 +401,7 @@ function simplifyBriefForNormie(general: string): string {
     .replace(/\bwork landed on\b/gi, 'these projects got updates:')
     .replace(
       /The grade cards below put that activity in context across the 24-hour, 7-day, 30-day, and 60-day windows\./gi,
-      'The grade cards below explain what that means for holders over the last day, week, month, and two months.',
+      'The grade cards below explain what that means over the last day, week, month, and two months.',
     )
 }
 
@@ -493,7 +493,7 @@ async function generateDigestOverview(
 Write TWO versions of the day's overview, in this exact layout:
 
 STANDARD:
-5-6 complete sentences, meatier than any single grade card. Name specific repos/work from the commit list and explain why it matters to holders. Warm, clear, a little personality — like a sharp friend explaining the day. Not degen, not hype, no crypto slang. Mention specific repos only if listed above.
+5-6 complete sentences, meatier than any single grade card. Name specific repos/work from the commit list and explain why it matters to readers of this Build Report. Warm, clear, a little personality — like a sharp friend explaining the day. Not degen, not hype, no crypto slang. Mention specific repos only if listed above.
 
 PLAIN:
 Same facts and the same repo slugs — simpler words, not a compressed summary. Keep every slug STANDARD names (optional short plain gloss after a name is fine). Never swap a named project for "the main interface", "the research team", "some backend fixes", or similar vague stand-ins. 2-5 sentences as needed.
